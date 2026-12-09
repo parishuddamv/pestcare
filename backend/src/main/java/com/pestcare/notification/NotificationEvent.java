@@ -23,7 +23,19 @@ public enum NotificationEvent {
     AMC_ACTIVATED("pc_amc_activated",
             "Hi {1}, your annual contract {2} is active from {3} to {4} with {5} scheduled visits."),
     AMC_RENEWAL_DUE("pc_amc_renewal_due",
-            "Hi {1}, your annual contract {2} ends on {3}. Reply or call us to renew and stay pest-free.");
+            "Hi {1}, your annual contract {2} ends on {3}. Reply or call us to renew and stay pest-free."),
+    ENQUIRY_RECEIVED("pc_enquiry_received",
+            "Hi {1}, thank you for contacting {2}. Our team will call you shortly. Reference: {3}."),
+    /** Sent to the office alert number. */
+    NEW_ENQUIRY("pc_new_enquiry",
+            "New website enquiry: {1}, {2}, area {3}, pest {4}. Call back soon."),
+    TECHNICIAN_ON_THE_WAY("pc_technician_on_the_way",
+            "Hi {1}, {2} is on the way for booking {3}. Track live: {4}"),
+    LEAVE_DECIDED("pc_leave_decided",
+            "Hi {1}, your leave request for {2} has been {3}."),
+    /** Sent to the office alert number. */
+    LOW_STOCK("pc_low_stock",
+            "Low stock alert: {1} item(s) are at or below reorder level: {2}.");
 
     private final String whatsappTemplate;
     private final String text;

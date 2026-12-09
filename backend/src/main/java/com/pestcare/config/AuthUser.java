@@ -13,6 +13,11 @@ public record AuthUser(Long id, Role role, String name) {
         return role == Role.ADMIN;
     }
 
+    /** Admin, manager, dispatcher or accountant. */
+    public boolean isOffice() {
+        return role.isOffice();
+    }
+
     public static AuthUser current() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !(auth.getPrincipal() instanceof AuthUser user)) {

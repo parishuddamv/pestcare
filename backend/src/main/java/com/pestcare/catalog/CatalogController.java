@@ -36,6 +36,12 @@ public class CatalogController {
                 .orElseThrow(() -> ApiException.notFound("Service"));
     }
 
+    @GetMapping("/api/catalog/services/slug/{slug}")
+    public ServiceItem bySlug(@PathVariable String slug) {
+        return services.findBySlug(slug).filter(ServiceItem::isActive)
+                .orElseThrow(() -> ApiException.notFound("Service"));
+    }
+
     public record QuoteRequest(@NotNull Long serviceId, Integer bhk, Integer areaSqft) {}
 
     @PostMapping("/api/catalog/quote")
@@ -58,7 +64,15 @@ public class CatalogController {
             @Min(15) int durationMinutes,
             @Min(0) int warrantyDays,
             @Size(max = 500) String chemicals,
-            boolean active) {}
+            boolean active,
+            @Pattern(regexp = "^$|^[a-z0-9]+(-[a-z0-9]+)*$", message = "use lowercase letters, numbers and hyphens") @Size(max = 60) String slug,
+            @Size(max = 300) String tagline,
+            @Size(max = 2000) String signs,
+            @Size(max = 2000) String inclusions,
+            @Size(max = 300) String imageUrl,
+            @Size(max = 2000) String processSteps,
+            @Size(max = 2000) String highlights,
+            @Size(max = 2000) String tips) {}
 
     @GetMapping("/api/admin/services")
     public List<ServiceItem> adminList() {
@@ -69,14 +83,18 @@ public class CatalogController {
     @Transactional
     public ServiceItem create(@Valid @RequestBody ServiceRequest req) {
         if (services.existsByCode(req.code())) throw ApiException.conflict("Service code already exists");
-        return services.save(apply(new ServiceItem(), req));
+        ServiceItem s = apply(new ServiceItem(), req);
+        if (services.existsBySlug(s.getSlug())) throw ApiException.conflict("Another service already uses this page URL");
+        return services.save(s);
     }
 
     @PutMapping("/api/admin/services/{id}")
     @Transactional
     public ServiceItem update(@PathVariable Long id, @Valid @RequestBody ServiceRequest req) {
         ServiceItem s = services.findById(id).orElseThrow(() -> ApiException.notFound("Service"));
-        return apply(s, req);
+        apply(s, req);
+        if (services.existsBySlugAndIdNot(s.getSlug(), id)) throw ApiException.conflict("Another service already uses this page URL");
+        return s;
     }
 
     private ServiceItem apply(ServiceItem s, ServiceRequest r) {
@@ -93,6 +111,23 @@ public class CatalogController {
         s.setWarrantyDays(r.warrantyDays());
         s.setChemicals(r.chemicals());
         s.setActive(r.active());
+        s.setSlug(r.slug() == null || r.slug().isBlank() ? slugify(r.name()) : r.slug().trim());
+        s.setTagline(blank(r.tagline()));
+        s.setSigns(blank(r.signs()));
+        s.setInclusions(blank(r.inclusions()));
+        s.setImageUrl(blank(r.imageUrl()));
+        s.setProcessSteps(blank(r.processSteps()));
+        s.setHighlights(blank(r.highlights()));
+        s.setTips(blank(r.tips()));
         return s;
+    }
+
+    static String slugify(String name) {
+        String s = name.toLowerCase().replaceAll("[^a-z0-9]+", "-").replaceAll("(^-|-$)", "");
+        return s.isEmpty() ? "service" : s.length() > 60 ? s.substring(0, 60) : s;
+    }
+
+    private static String blank(String v) {
+        return v == null || v.isBlank() ? null : v.trim();
     }
 }

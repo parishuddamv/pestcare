@@ -42,11 +42,12 @@ public class AmcService {
     private final InvoiceRepository invoices;
     private final PaymentRepository payments;
     private final Notifier notifier;
+    private final AccessService access;
 
     public AmcService(AmcContractRepository contracts, BookingRepository bookings, ServiceItemRepository services,
                       AddressRepository addresses, UserRepository users, PricingService pricing,
                       InvoiceService invoiceService, InvoiceRepository invoices, PaymentRepository payments,
-                      Notifier notifier) {
+                      Notifier notifier, AccessService access) {
         this.contracts = contracts;
         this.bookings = bookings;
         this.services = services;
@@ -57,6 +58,7 @@ public class AmcService {
         this.invoices = invoices;
         this.payments = payments;
         this.notifier = notifier;
+        this.access = access;
     }
 
     /** Customer asks for an AMC; we price it straight away and it can be paid online. */
@@ -270,7 +272,9 @@ public class AmcService {
     @Transactional(readOnly = true)
     public AmcDto get(Long id, AuthUser user) {
         AmcContract c = load(id);
-        if (!user.isAdmin() && !c.getCustomer().getId().equals(user.id())) throw ApiException.notFound("Contract");
+        if (!user.isOffice() && !c.getCustomer().getId().equals(user.id()) && !access.canSeeAddress(user, c.getAddress())) {
+            throw ApiException.notFound("Contract");
+        }
         return toDto(c);
     }
 

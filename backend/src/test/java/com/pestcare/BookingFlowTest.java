@@ -63,7 +63,9 @@ class BookingFlowTest {
         JsonNode tech = call(post("/api/admin/technicians"), admin, Map.of(
                 "name", "Ravi", "phone", "9123456780", "password", "tech123", "skills", "COCKROACH,TERMITE"), 200);
         JsonNode suggestions = call(get("/api/admin/bookings/" + bookingId + "/technician-suggestions"), admin, null, 200);
-        assertThat(suggestions.get(0).get("technicianId").asLong()).isEqualTo(tech.get("userId").asLong());
+        boolean suggested = false;
+        for (JsonNode s : suggestions) if (s.get("technicianId").asLong() == tech.get("userId").asLong()) suggested = true;
+        assertThat(suggested).isTrue();
         call(post("/api/admin/bookings/" + bookingId + "/assign"), admin,
                 Map.of("technicianId", tech.get("userId").asLong()), 200);
 
@@ -79,6 +81,11 @@ class BookingFlowTest {
         assertThat(done.get("hasSignature").asBoolean()).isTrue();
 
         call(post("/api/bookings/" + bookingId + "/rating"), customer, Map.of("rating", 5, "feedback", "Great"), 200);
+
+        // The rating shows on the public website with a shortened name
+        JsonNode reviews = call(get("/api/catalog/reviews"), null, null, 200);
+        assertThat(reviews.get("reviewCount").asLong()).isGreaterThanOrEqualTo(1);
+        assertThat(reviews.get("reviews").toString()).contains("Great").contains("Asha");
 
         // Other customers cannot see it
         String other = customerToken("9876500000", "Other");

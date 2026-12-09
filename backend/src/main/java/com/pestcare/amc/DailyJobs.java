@@ -28,11 +28,16 @@ public class DailyJobs {
     private final BookingRepository bookings;
     private final AmcContractRepository contracts;
     private final Notifier notifier;
+    private final com.pestcare.inventory.InventoryService inventory;
+    private final com.pestcare.config.AppProperties props;
 
-    public DailyJobs(BookingRepository bookings, AmcContractRepository contracts, Notifier notifier) {
+    public DailyJobs(BookingRepository bookings, AmcContractRepository contracts, Notifier notifier,
+                     com.pestcare.inventory.InventoryService inventory, com.pestcare.config.AppProperties props) {
         this.bookings = bookings;
         this.contracts = contracts;
         this.notifier = notifier;
+        this.inventory = inventory;
+        this.props = props;
     }
 
     @Transactional
@@ -67,6 +72,14 @@ public class DailyJobs {
             expired++;
         }
         result.put("contractsExpired", expired);
+
+        var low = inventory.lowStock();
+        if (!low.isEmpty() && com.pestcare.config.AppProperties.notBlank(props.site().alertPhone())) {
+            String names = low.stream().limit(5).map(com.pestcare.inventory.InventoryItem::getName)
+                    .reduce((a, b) -> a + ", " + b).orElse("");
+            notifier.send(props.site().alertPhone(), NotificationEvent.LOW_STOCK, String.valueOf(low.size()), names);
+        }
+        result.put("lowStockItems", low.size());
 
         log.info("Daily jobs finished: {}", result);
         return result;

@@ -32,6 +32,11 @@ public class TechnicianJobController {
         return service.get(id, AuthUser.current());
     }
 
+    @PostMapping("/{id}/on-the-way")
+    public BookingDto onTheWay(@PathVariable Long id) {
+        return service.onTheWay(id, AuthUser.current().id());
+    }
+
     @PostMapping("/{id}/start")
     public BookingDto start(@PathVariable Long id) {
         return service.start(id, AuthUser.current().id());

@@ -6,6 +6,12 @@ import com.pestcare.booking.BookingRepository;
 import com.pestcare.booking.BookingStatus;
 import com.pestcare.booking.PaymentStatus;
 import com.pestcare.common.Codes;
+import com.pestcare.enquiry.Enquiry;
+import com.pestcare.enquiry.EnquiryRepository;
+import com.pestcare.inventory.InventoryService;
+import com.pestcare.staff.AttendanceService;
+import com.pestcare.staff.LeaveRequest;
+import com.pestcare.staff.LeaveRequestRepository;
 import com.pestcare.invoice.InvoiceRepository;
 import com.pestcare.notification.NotificationLog;
 import com.pestcare.notification.NotificationLogRepository;
@@ -35,16 +41,26 @@ public class AdminDashboardController {
     private final UserRepository users;
     private final NotificationLogRepository notificationLogs;
     private final AddressRepository addresses;
+    private final EnquiryRepository enquiries;
+    private final InventoryService inventory;
+    private final LeaveRequestRepository leaves;
+    private final AttendanceService attendance;
 
     public AdminDashboardController(BookingRepository bookings, AmcContractRepository contracts,
                                     InvoiceRepository invoices, UserRepository users,
-                                    NotificationLogRepository notificationLogs, AddressRepository addresses) {
+                                    NotificationLogRepository notificationLogs, AddressRepository addresses,
+                                    EnquiryRepository enquiries, InventoryService inventory,
+                                    LeaveRequestRepository leaves, AttendanceService attendance) {
         this.bookings = bookings;
         this.contracts = contracts;
         this.invoices = invoices;
         this.users = users;
         this.notificationLogs = notificationLogs;
         this.addresses = addresses;
+        this.enquiries = enquiries;
+        this.inventory = inventory;
+        this.leaves = leaves;
+        this.attendance = attendance;
     }
 
     @GetMapping("/api/admin/dashboard")
@@ -63,6 +79,12 @@ public class AdminDashboardController {
         m.put("todayRevenue", invoices.sumTotal(today, today));
         m.put("activeContracts", contracts.countByStatus(AmcContract.Status.ACTIVE));
         m.put("quotedContracts", contracts.countByStatus(AmcContract.Status.QUOTED));
+        m.put("newEnquiries", enquiries.countByStatus(Enquiry.Status.NEW));
+        m.put("lowStockItems", inventory.lowStock().size());
+        m.put("pendingLeaves", leaves.countByStatus(LeaveRequest.Status.PENDING));
+        List<AttendanceService.DayRow> board = attendance.board(today);
+        m.put("techniciansOnDuty", board.stream().filter(r -> r.role() == Role.TECHNICIAN && r.status().equals("ON_DUTY")).count());
+        m.put("techniciansTotal", board.stream().filter(r -> r.role() == Role.TECHNICIAN).count());
         m.put("renewalsDue30", contracts.countByStatusAndEndDateBetween(AmcContract.Status.ACTIVE, today, today.plusDays(30)));
 
         List<Map<String, Object>> last7 = new ArrayList<>();

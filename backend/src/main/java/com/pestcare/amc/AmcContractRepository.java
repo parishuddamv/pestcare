@@ -11,6 +11,8 @@ public interface AmcContractRepository extends JpaRepository<AmcContract, Long> 
 
     List<AmcContract> findAllByOrderByCreatedAtDesc();
 
+    List<AmcContract> findByAddress_BusinessAccountIdOrderByCreatedAtDesc(Long businessAccountId);
+
     List<AmcContract> findByStatus(AmcContract.Status status);
 
     long countByStatus(AmcContract.Status status);

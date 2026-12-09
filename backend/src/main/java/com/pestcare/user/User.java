@@ -19,6 +19,7 @@ public class User {
     private String name;
     private String phone;
     private String email;
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private String passwordHash;
 
     @Enumerated(EnumType.STRING)
@@ -29,6 +30,14 @@ public class User {
     private String gstin;
 
     private boolean active = true;
+
+    /** Staff pay, used by monthly payouts. */
+    private java.math.BigDecimal monthlySalary;
+    private java.math.BigDecimal incentivePerJob;
+
+    /** Set for members of a business client account (portal users). */
+    private Long businessAccountId;
+    private boolean businessOwner;
     private LocalDateTime createdAt = LocalDateTime.now();
 
     public String displayName() {

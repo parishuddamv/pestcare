@@ -18,7 +18,8 @@ public record AppProperties(
         Whatsapp whatsapp,
         Sms sms,
         Storage storage,
-        Jobs jobs
+        Jobs jobs,
+        Site site
 ) {
     public record Jwt(String secret, int ttlHours) {}
 
@@ -49,6 +50,27 @@ public record AppProperties(
 
     /** token protects the endpoint Cloud Scheduler calls; inProcess runs the daily job with @Scheduled instead. */
     public record Jobs(String token, boolean inProcess) {}
+
+    /**
+     * Public website content. Lists are comma-separated. Leave certifications empty until you hold them:
+     * they are shown to customers as claims.
+     */
+    public record Site(String whatsapp, String hours, String region, String cities, String alertPhone,
+                       String certifications, String facebook, String instagram, String youtube,
+                       int homesServedBase) {
+        public List<String> cityList() {
+            return split(cities);
+        }
+
+        public List<String> certificationList() {
+            return split(certifications);
+        }
+    }
+
+    static List<String> split(String csv) {
+        if (csv == null || csv.isBlank()) return List.of();
+        return Arrays.stream(csv.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList();
+    }
 
     public List<String> corsOriginList() {
         return Arrays.stream(corsOrigins.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList();

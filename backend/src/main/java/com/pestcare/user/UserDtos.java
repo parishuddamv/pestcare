@@ -7,18 +7,20 @@ public final class UserDtos {
     private UserDtos() {}
 
     public record UserDto(Long id, String name, String phone, String email, Role role,
-                          String businessName, String gstin, boolean active) {
+                          String businessName, String gstin, boolean active,
+                          java.util.Set<Permission> permissions, Long businessAccountId, boolean businessOwner) {
         public static UserDto of(User u) {
             return new UserDto(u.getId(), u.getName(), u.getPhone(), u.getEmail(), u.getRole(),
-                    u.getBusinessName(), u.getGstin(), u.isActive());
+                    u.getBusinessName(), u.getGstin(), u.isActive(), u.getRole().getPermissions(),
+                    u.getBusinessAccountId(), u.isBusinessOwner());
         }
     }
 
     public record AddressDto(Long id, String label, String line1, String line2, String city, String state,
-                             String pincode, Double lat, Double lng, String full) {
+                             String pincode, Double lat, Double lng, String full, String siteName, Long businessAccountId) {
         public static AddressDto of(Address a) {
             return new AddressDto(a.getId(), a.getLabel(), a.getLine1(), a.getLine2(), a.getCity(), a.getState(),
-                    a.getPincode(), a.getLat(), a.getLng(), a.singleLine());
+                    a.getPincode(), a.getLat(), a.getLng(), a.singleLine(), a.getSiteName(), a.getBusinessAccountId());
         }
     }
 

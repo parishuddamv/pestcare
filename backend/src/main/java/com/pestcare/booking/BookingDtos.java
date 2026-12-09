@@ -31,7 +31,7 @@ public final class BookingDtos {
             String customerNotes, String chemicalsUsed, String technicianRemarks, boolean hasSignature,
             List<PhotoDto> photos, Integer rating, String feedback,
             LocalDateTime startedAt, LocalDateTime completedAt, LocalDateTime createdAt,
-            Long invoiceId, String invoiceNo) {}
+            Long invoiceId, String invoiceNo, LocalDateTime onTheWayAt, String siteName) {}
 
     public record CreateBookingRequest(
             @NotNull Long serviceId,
@@ -73,8 +73,10 @@ public final class BookingDtos {
             /** PNG data URL from the signature pad. */
             String signatureDataUrl,
             /** Technician collected cash/UPI on site for an unpaid booking. */
-            Booking.PaymentMode collectedVia) {}
+            Booking.PaymentMode collectedVia,
+            /** Chemicals and baits used, deducted from what the technician was issued. */
+            java.util.List<com.pestcare.inventory.InventoryService.UsageLine> usage) {}
 
     public record TechnicianSuggestion(Long technicianId, String name, String phone, Double distanceKm,
-                                       long jobsThatDay, boolean slotConflict, boolean skillMatch) {}
+                                       long jobsThatDay, boolean slotConflict, boolean skillMatch, boolean onShift) {}
 }

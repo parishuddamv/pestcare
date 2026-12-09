@@ -52,11 +52,16 @@ public class BookingService {
     private final StorageService storage;
     private final Notifier notifier;
     private final AppProperties props;
+    private final AccessService access;
+    private final com.pestcare.inventory.InventoryService inventory;
+    private final com.pestcare.staff.AttendanceService attendance;
 
     public BookingService(BookingRepository bookings, BookingPhotoRepository photos, ServiceItemRepository services,
                           AddressRepository addresses, UserRepository users, TechnicianProfileRepository technicians,
                           PricingService pricing, InvoiceService invoiceService, InvoiceRepository invoices,
-                          PaymentRepository payments, StorageService storage, Notifier notifier, AppProperties props) {
+                          PaymentRepository payments, StorageService storage, Notifier notifier, AppProperties props,
+                          AccessService access, com.pestcare.inventory.InventoryService inventory,
+                          com.pestcare.staff.AttendanceService attendance) {
         this.bookings = bookings;
         this.photos = photos;
         this.services = services;
@@ -70,6 +75,9 @@ public class BookingService {
         this.storage = storage;
         this.notifier = notifier;
         this.props = props;
+        this.access = access;
+        this.inventory = inventory;
+        this.attendance = attendance;
     }
 
     // ------------------------------------------------------------------ customer
@@ -180,7 +188,7 @@ public class BookingService {
     @Transactional
     public BookingDto cancel(Long id, AuthUser user) {
         Booking b = loadFor(id, user);
-        if (!user.isAdmin()) {
+        if (!user.isOffice()) {
             if (!EnumSet.of(PENDING_PAYMENT, CONFIRMED, ASSIGNED).contains(b.getStatus())) {
                 throw ApiException.badRequest("This booking can no longer be cancelled");
             }
@@ -233,9 +241,11 @@ public class BookingService {
         Booking b = bookings.findById(bookingId).orElseThrow(() -> ApiException.notFound("Booking"));
         Address a = b.getAddress();
         List<TechnicianSuggestion> out = new ArrayList<>();
+        Set<Long> onLeave = attendance.usersOnLeave(b.getScheduledDate());
+        boolean today = b.getScheduledDate().equals(Codes.today());
         for (TechnicianProfile p : technicians.findAll()) {
             User t = p.getUser();
-            if (!t.isActive() || !p.isAvailable()) continue;
+            if (!t.isActive() || !p.isAvailable() || onLeave.contains(t.getId())) continue;
             List<Booking> sameDay = bookings.findByTechnicianIdAndScheduledDateOrderByTimeSlotAsc(t.getId(), b.getScheduledDate());
             long jobs = sameDay.stream().filter(x -> ACTIVE.contains(x.getStatus())).count();
             boolean conflict = sameDay.stream().anyMatch(x -> ACTIVE.contains(x.getStatus())
@@ -244,7 +254,7 @@ public class BookingService {
                     ? Math.round(haversineKm(p.getBaseLat(), p.getBaseLng(), a.getLat(), a.getLng()) * 10) / 10.0
                     : null;
             out.add(new TechnicianSuggestion(t.getId(), t.getName(), t.getPhone(), km, jobs, conflict,
-                    p.canDo(b.getService().getPestType())));
+                    p.canDo(b.getService().getPestType()), today && attendance.onShift(t.getId())));
         }
         out.sort(Comparator.comparing(TechnicianSuggestion::slotConflict)
                 .thenComparing(s -> !s.skillMatch())
@@ -322,6 +332,20 @@ public class BookingService {
                 .filter(b -> b.getStatus() != CANCELLED).map(this::toDto).toList();
     }
 
+    /** Technician leaves for the job: the customer gets a live tracking link. */
+    @Transactional
+    public BookingDto onTheWay(Long id, Long techId) {
+        Booking b = loadForTech(id, techId);
+        if (b.getStatus() != ASSIGNED) throw ApiException.badRequest("Only assigned jobs can be marked on the way");
+        if (b.getOnTheWayAt() == null) {
+            b.setOnTheWayAt(LocalDateTime.now());
+            notifier.send(b.getCustomer().getPhone(), NotificationEvent.TECHNICIAN_ON_THE_WAY,
+                    b.getCustomer().getName(), b.getTechnician().getName(), b.getBookingNo(),
+                    props.publicBaseUrl() + "/bookings/" + b.getId());
+        }
+        return toDto(b);
+    }
+
     @Transactional
     public BookingDto start(Long id, Long techId) {
         Booking b = loadForTech(id, techId);
@@ -363,6 +387,7 @@ public class BookingService {
         if (b.getStatus() != IN_PROGRESS) throw ApiException.badRequest("Start the job before completing it");
         b.setChemicalsUsed(req.chemicalsUsed());
         b.setTechnicianRemarks(req.remarks());
+        inventory.recordUsage(techId, b.getId(), req.usage());
         if (req.signatureDataUrl() != null && req.signatureDataUrl().startsWith("data:image/png;base64,")) {
             byte[] png = Base64.getDecoder().decode(req.signatureDataUrl().substring("data:image/png;base64,".length()));
             if (png.length > 500_000) throw ApiException.badRequest("Signature image is too large");
@@ -407,11 +432,11 @@ public class BookingService {
                 b.getScheduledDate().format(DAY), TimeSlots.label(b.getTimeSlot()));
     }
 
-    Booking loadFor(Long id, AuthUser user) {
+    public Booking loadFor(Long id, AuthUser user) {
         Booking b = bookings.findById(id).orElseThrow(() -> ApiException.notFound("Booking"));
         boolean allowed = switch (user.role()) {
-            case ADMIN -> true;
-            case CUSTOMER -> b.getCustomer().getId().equals(user.id());
+            case ADMIN, MANAGER, DISPATCHER, ACCOUNTANT -> true;
+            case CUSTOMER -> b.getCustomer().getId().equals(user.id()) || access.canSeeAddress(user, b.getAddress());
             case TECHNICIAN -> b.getTechnician() != null && b.getTechnician().getId().equals(user.id());
         };
         if (!allowed) throw ApiException.notFound("Booking");
@@ -447,7 +472,8 @@ public class BookingService {
                 b.getCustomerNotes(), b.getChemicalsUsed(), b.getTechnicianRemarks(), b.getSignatureKey() != null,
                 photoDtos, b.getRating(), b.getFeedback(),
                 b.getStartedAt(), b.getCompletedAt(), b.getCreatedAt(),
-                inv.map(Invoice::getId).orElse(null), inv.map(Invoice::getInvoiceNo).orElse(null));
+                inv.map(Invoice::getId).orElse(null), inv.map(Invoice::getInvoiceNo).orElse(null),
+                b.getOnTheWayAt(), b.getAddress().getSiteName());
     }
 
     static double haversineKm(double lat1, double lng1, double lat2, double lng2) {

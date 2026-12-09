@@ -39,4 +39,19 @@ public class ServiceItem {
     private int warrantyDays;
     private String chemicals;
     private boolean active = true;
+
+    // ---- public website content ----
+    /** URL part of the service page, e.g. "cockroach-control" -> /services/cockroach-control */
+    private String slug;
+    private String tagline;
+    /** Signs of infestation, one per line. */
+    private String signs;
+    /** What the price includes, one per line. */
+    private String inclusions;
+    /** Optional photo for the service card and page, e.g. /images/services/cockroach.jpg */
+    private String imageUrl;
+    /** Page sections, one "Title|Text" per line. */
+    private String processSteps;
+    private String highlights;
+    private String tips;
 }

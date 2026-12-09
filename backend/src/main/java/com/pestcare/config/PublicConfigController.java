@@ -26,6 +26,17 @@ public class PublicConfigController {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("companyName", props.company().name());
         m.put("companyPhone", props.company().phone());
+        m.put("companyEmail", props.company().email());
+        m.put("whatsapp", props.site().whatsapp());
+        m.put("hours", props.site().hours());
+        m.put("region", props.site().region());
+        m.put("cities", props.site().cityList());
+        m.put("certifications", props.site().certificationList());
+        Map<String, String> social = new LinkedHashMap<>();
+        if (AppProperties.notBlank(props.site().facebook())) social.put("facebook", props.site().facebook());
+        if (AppProperties.notBlank(props.site().instagram())) social.put("instagram", props.site().instagram());
+        if (AppProperties.notBlank(props.site().youtube())) social.put("youtube", props.site().youtube());
+        m.put("social", social);
         m.put("razorpayKeyId", props.razorpay().keyId());
         m.put("paymentsMock", !props.razorpay().configured());
         m.put("devMode", props.devMode());

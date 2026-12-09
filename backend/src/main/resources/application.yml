@@ -54,7 +54,7 @@ app:
   company:
     name: ${COMPANY_NAME:PestCare Services Pvt Ltd}
     gstin: ${COMPANY_GSTIN:29ABCDE1234F1Z5}
-    address: ${COMPANY_ADDRESS:No. 12, MG Road, Bengaluru, Karnataka 560001}
+    address: ${COMPANY_ADDRESS:Bengaluru, Karnataka}
     state: ${COMPANY_STATE:Karnataka}
     state-code: ${COMPANY_STATE_CODE:29}
     phone: ${COMPANY_PHONE:+91 99999 99999}
@@ -84,6 +84,23 @@ app:
     token: ${JOBS_TOKEN:dev-job-token}
     # Cloud Run scales to zero, so in-process scheduling is off by default there
     in-process: ${JOBS_IN_PROCESS:false}
+
+  site:
+    # WhatsApp number customers chat with (10 digits, no +91)
+    whatsapp: ${SITE_WHATSAPP:9999999999}
+    hours: ${SITE_HOURS:Mon - Sat | 8:00 AM - 7:00 PM}
+    region: ${SITE_REGION:Bengaluru}
+    # Localities you serve (Bengaluru only for now)
+    cities: ${SITE_CITIES:Whitefield,HSR Layout,Koramangala,Indiranagar,Jayanagar,JP Nagar,BTM Layout,Electronic City,Marathahalli,Bellandur,Hebbal,Yelahanka,Malleshwaram,Rajajinagar,Banashankari,Sarjapur Road}
+    # Office mobile that gets a WhatsApp/SMS for every new enquiry
+    alert-phone: ${SITE_ALERT_PHONE:}
+    # e.g. "ISO 9001:2015 Certified,Member of Indian Pest Control Association". Only list what you hold.
+    certifications: ${SITE_CERTIFICATIONS:}
+    facebook: ${SITE_FACEBOOK:}
+    instagram: ${SITE_INSTAGRAM:}
+    youtube: ${SITE_YOUTUBE:}
+    # Homes you served before using this app; added to the live count shown on the website
+    homes-served-base: ${SITE_HOMES_SERVED_BASE:0}
 
   storage:
     # "local" for development, "gcs" on GCP

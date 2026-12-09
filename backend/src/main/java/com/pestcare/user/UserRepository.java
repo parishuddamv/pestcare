@@ -15,6 +15,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     List<User> findByRoleOrderByNameAsc(Role role);
 
+    List<User> findByBusinessAccountIdOrderByNameAsc(Long businessAccountId);
+
     /** Pass q = "" to list everyone with the role. */
     @Query("""
             select u from User u where u.role = :role and (

@@ -35,12 +35,28 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health/**", "/actuator/health").permitAll()
                         .requestMatchers("/api/auth/otp/**", "/api/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/catalog/**", "/api/config").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/catalog/**", "/api/config", "/api/blog/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/catalog/quote").permitAll()
                         .requestMatchers("/api/payments/webhook").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/enquiries").permitAll()
                         .requestMatchers("/api/internal/**").permitAll() // protected by X-Job-Token
-                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        // Office screens: each URL group needs one permission (see Role / Permission)
+                        .requestMatchers("/api/admin/dashboard", "/api/admin/notifications").hasAuthority("PERM_DASHBOARD")
+                        .requestMatchers(HttpMethod.GET, "/api/admin/technicians")
+                            .hasAnyAuthority("PERM_DISPATCH", "PERM_STAFF", "PERM_INVENTORY", "PERM_FINANCE")
+                        .requestMatchers("/api/admin/bookings/**", "/api/admin/enquiries/**", "/api/admin/customers/**",
+                                "/api/admin/tracking/**").hasAuthority("PERM_DISPATCH")
+                        .requestMatchers("/api/admin/attendance/**").hasAnyAuthority("PERM_DISPATCH", "PERM_LEAVES", "PERM_STAFF")
+                        .requestMatchers("/api/admin/leaves/**").hasAnyAuthority("PERM_LEAVES", "PERM_STAFF")
+                        .requestMatchers("/api/admin/amc/**", "/api/admin/clients/**").hasAuthority("PERM_AMC")
+                        .requestMatchers("/api/admin/services/**", "/api/admin/blog/**").hasAuthority("PERM_CATALOG")
+                        .requestMatchers("/api/admin/invoices/**", "/api/admin/expenses/**", "/api/admin/reports/**",
+                                "/api/admin/payouts/**").hasAuthority("PERM_FINANCE")
+                        .requestMatchers("/api/admin/inventory/**").hasAuthority("PERM_INVENTORY")
+                        .requestMatchers("/api/admin/**").hasAuthority("PERM_STAFF")
+                        .requestMatchers("/api/staff/**").hasAuthority("PERM_SELF")
                         .requestMatchers("/api/tech/**").hasRole("TECHNICIAN")
+                        .requestMatchers("/api/portal/**").hasRole("CUSTOMER")
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();

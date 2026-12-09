@@ -20,10 +20,12 @@ public class InvoiceController {
 
     private final InvoiceRepository invoices;
     private final InvoicePdf pdf;
+    private final com.pestcare.user.AccessService access;
 
-    public InvoiceController(InvoiceRepository invoices, InvoicePdf pdf) {
+    public InvoiceController(InvoiceRepository invoices, InvoicePdf pdf, com.pestcare.user.AccessService access) {
         this.invoices = invoices;
         this.pdf = pdf;
+        this.access = access;
     }
 
     @GetMapping("/api/invoices/mine")
@@ -36,7 +38,9 @@ public class InvoiceController {
     public ResponseEntity<byte[]> download(@PathVariable Long id) {
         Invoice inv = invoices.findById(id).orElseThrow(() -> ApiException.notFound("Invoice"));
         AuthUser me = AuthUser.current();
-        if (!me.isAdmin() && !inv.getCustomerId().equals(me.id())) throw ApiException.forbidden();
+        if (!me.isOffice() && !inv.getCustomerId().equals(me.id()) && !access.sameBusinessAccount(me, inv.getCustomerId())) {
+            throw ApiException.forbidden();
+        }
         String filename = inv.getInvoiceNo().replace('/', '-') + ".pdf";
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_PDF)

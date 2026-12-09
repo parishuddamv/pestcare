@@ -77,6 +77,8 @@ public class Booking {
     private String signatureKey;
     private Integer rating;
     private String feedback;
+    /** Technician tapped "On my way". */
+    private LocalDateTime onTheWayAt;
     private LocalDateTime startedAt;
     private LocalDateTime completedAt;
     private LocalDateTime createdAt = LocalDateTime.now();

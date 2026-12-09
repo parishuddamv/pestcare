@@ -28,6 +28,10 @@ public class Address {
     private String pincode;
     private Double lat;
     private Double lng;
+
+    /** Set when this address is a site of a business client account. */
+    private Long businessAccountId;
+    private String siteName;
     private LocalDateTime createdAt = LocalDateTime.now();
 
     public String singleLine() {
