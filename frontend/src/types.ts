@@ -1,0 +1,193 @@
+export type Role = 'CUSTOMER' | 'ADMIN' | 'TECHNICIAN'
+
+export interface User {
+  id: number
+  name: string
+  phone: string
+  email?: string
+  role: Role
+  businessName?: string
+  gstin?: string
+  active: boolean
+}
+
+export interface Address {
+  id: number
+  label?: string
+  line1: string
+  line2?: string
+  city: string
+  state: string
+  pincode: string
+  lat?: number
+  lng?: number
+  full: string
+}
+
+export type AddressInput = Omit<Address, 'id' | 'full'>
+
+export type Category = 'RESIDENTIAL' | 'COMMERCIAL' | 'BOTH'
+export type PricingUnit = 'FLAT' | 'PER_BHK' | 'PER_SQFT'
+
+export interface ServiceItem {
+  id: number
+  code: string
+  name: string
+  description?: string
+  pestType: string
+  category: Category
+  pricingUnit: PricingUnit
+  basePrice: number
+  unitPrice: number
+  gstRate: number
+  durationMinutes: number
+  warrantyDays: number
+  chemicals?: string
+  active: boolean
+}
+
+export interface Quote {
+  subtotal: number
+  gstRate: number
+  gstAmount: number
+  total: number
+}
+
+export type BookingStatus = 'PENDING_PAYMENT' | 'CONFIRMED' | 'ASSIGNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED'
+export type PaymentStatus = 'PENDING' | 'PAID' | 'COVERED' | 'REFUND_PENDING' | 'REFUNDED'
+export type PaymentMode = 'ONLINE' | 'CASH' | 'UPI_DIRECT' | 'BANK_TRANSFER' | 'CONTRACT'
+
+export interface Booking {
+  id: number
+  bookingNo: string
+  serviceId: number
+  serviceName: string
+  pestType: string
+  warrantyDays: number
+  durationMinutes: number
+  customerId: number
+  customerName: string
+  customerPhone: string
+  address: Address
+  technicianId?: number
+  technicianName?: string
+  technicianPhone?: string
+  contractId?: number
+  contractNo?: string
+  visitNo?: number
+  propertyType: string
+  bhk?: number
+  areaSqft?: number
+  scheduledDate: string
+  timeSlot: string
+  status: BookingStatus
+  paymentStatus: PaymentStatus
+  paymentMode?: PaymentMode
+  subtotal: number
+  gstAmount: number
+  totalAmount: number
+  customerNotes?: string
+  chemicalsUsed?: string
+  technicianRemarks?: string
+  hasSignature: boolean
+  photos: { id: number; kind: 'BEFORE' | 'AFTER' }[]
+  rating?: number
+  feedback?: string
+  startedAt?: string
+  completedAt?: string
+  createdAt: string
+  invoiceId?: number
+  invoiceNo?: string
+}
+
+export type Frequency = 'MONTHLY' | 'BIMONTHLY' | 'QUARTERLY' | 'HALF_YEARLY'
+export type ContractStatus = 'QUOTED' | 'ACTIVE' | 'EXPIRED' | 'CANCELLED'
+
+export interface Contract {
+  id: number
+  contractNo: string
+  customerId: number
+  customerName: string
+  customerPhone: string
+  businessName?: string
+  gstin?: string
+  address: Address
+  serviceId: number
+  serviceName: string
+  propertyType: string
+  bhk?: number
+  areaSqft?: number
+  frequency: Frequency
+  visitsPerYear: number
+  startDate: string
+  endDate: string
+  contractValue: number
+  gstAmount: number
+  totalAmount: number
+  status: ContractStatus
+  paymentStatus: PaymentStatus
+  notes?: string
+  createdAt: string
+  invoiceId?: number
+  invoiceNo?: string
+  completedVisits: number
+  visits: {
+    bookingId: number
+    bookingNo: string
+    visitNo: number
+    scheduledDate: string
+    timeSlot: string
+    status: BookingStatus
+    technicianName?: string
+  }[]
+}
+
+export interface Technician {
+  userId: number
+  name: string
+  phone: string
+  active: boolean
+  available: boolean
+  skills?: string
+  baseArea?: string
+  baseLat?: number
+  baseLng?: number
+  licenseNo?: string
+}
+
+export interface TechnicianSuggestion {
+  technicianId: number
+  name: string
+  phone: string
+  distanceKm?: number
+  jobsThatDay: number
+  slotConflict: boolean
+  skillMatch: boolean
+}
+
+export interface Invoice {
+  id: number
+  invoiceNo: string
+  customerName: string
+  customerGstin?: string
+  placeOfSupply: string
+  description: string
+  taxableAmount: number
+  cgst: number
+  sgst: number
+  igst: number
+  totalAmount: number
+  invoiceDate: string
+}
+
+export interface AppConfig {
+  companyName: string
+  companyPhone: string
+  razorpayKeyId?: string
+  paymentsMock: boolean
+  devMode: boolean
+  timeSlots: string[]
+  propertyTypes: { value: string; commercial: boolean }[]
+  frequencies: { value: Frequency; visitsPerYear: number }[]
+  states: string[]
+}

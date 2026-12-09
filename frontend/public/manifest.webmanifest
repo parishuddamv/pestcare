@@ -1,0 +1,10 @@
+{
+  "name": "PestCare",
+  "short_name": "PestCare",
+  "description": "Book pest control and manage jobs",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1b5e20",
+  "icons": []
+}

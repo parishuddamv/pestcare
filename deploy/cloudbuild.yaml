@@ -1,0 +1,47 @@
+# Builds the API image, pushes it to Artifact Registry and deploys it to Cloud Run.
+# gcloud builds submit --config deploy/cloudbuild.yaml --substitutions=_SQL_INSTANCE=proj:asia-south1:pestcare-db,_BUCKET=proj-pestcare-files
+substitutions:
+  _REGION: asia-south1
+  _SERVICE: pestcare-api
+  _SQL_INSTANCE: ""          # PROJECT:REGION:INSTANCE
+  _BUCKET: ""
+  _CORS_ORIGINS: ""          # e.g. https://pestcare.in,https://your-project.web.app
+  _PUBLIC_BASE_URL: ""       # e.g. https://pestcare.in
+  _COMPANY_NAME: "PestCare Services Pvt Ltd"
+  _COMPANY_STATE: "Karnataka"
+  _COMPANY_STATE_CODE: "29"
+  _COMPANY_GSTIN: "29ABCDE1234F1Z5"
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ['build', '-t', '${_REGION}-docker.pkg.dev/$PROJECT_ID/pestcare/api:$BUILD_ID', 'backend']
+
+  - name: gcr.io/cloud-builders/docker
+    args: ['push', '${_REGION}-docker.pkg.dev/$PROJECT_ID/pestcare/api:$BUILD_ID']
+
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SERVICE}
+      - --image=${_REGION}-docker.pkg.dev/$PROJECT_ID/pestcare/api:$BUILD_ID
+      - --region=${_REGION}
+      - --service-account=pestcare-api@$PROJECT_ID.iam.gserviceaccount.com
+      - --allow-unauthenticated
+      - --memory=1Gi
+      - --cpu=1
+      - --min-instances=0
+      - --max-instances=5
+      - --cpu-boost
+      - --add-cloudsql-instances=${_SQL_INSTANCE}
+      - >-
+        --set-env-vars=^@^DB_URL=jdbc:postgresql:///pestcare?cloudSqlInstance=${_SQL_INSTANCE}&socketFactory=com.google.cloud.sql.postgres.SocketFactory@DB_USER=pestcare@DEV_MODE=false@STORAGE_PROVIDER=gcs@GCS_BUCKET=${_BUCKET}@CORS_ORIGINS=${_CORS_ORIGINS}@PUBLIC_BASE_URL=${_PUBLIC_BASE_URL}@COMPANY_NAME=${_COMPANY_NAME}@COMPANY_STATE=${_COMPANY_STATE}@COMPANY_STATE_CODE=${_COMPANY_STATE_CODE}@COMPANY_GSTIN=${_COMPANY_GSTIN}
+      - >-
+        --set-secrets=DB_PASSWORD=pestcare-db-password:latest,JWT_SECRET=pestcare-jwt-secret:latest,JOBS_TOKEN=pestcare-jobs-token:latest,ADMIN_PASSWORD=pestcare-admin-password:latest,RAZORPAY_KEY_ID=pestcare-razorpay-key-id:latest,RAZORPAY_KEY_SECRET=pestcare-razorpay-key-secret:latest,RAZORPAY_WEBHOOK_SECRET=pestcare-razorpay-webhook-secret:latest,WHATSAPP_ACCESS_TOKEN=pestcare-whatsapp-token:latest,MSG91_AUTH_KEY=pestcare-msg91-key:latest
+
+images:
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/pestcare/api:$BUILD_ID
+
+options:
+  logging: CLOUD_LOGGING_ONLY

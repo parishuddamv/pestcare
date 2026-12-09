@@ -1,0 +1,92 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: pestcare-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/pestcare}
+    username: ${DB_USER:pestcare}
+    password: ${DB_PASSWORD:pestcare}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate.jdbc.time_zone: Asia/Kolkata
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 25MB
+  jackson:
+    time-zone: Asia/Kolkata
+    default-property-inclusion: non_null
+
+management:
+  endpoints.web.exposure.include: health,info
+  endpoint.health.probes.enabled: true
+
+app:
+  timezone: Asia/Kolkata
+  # Comma-separated list of allowed frontend origins
+  cors-origins: ${CORS_ORIGINS:http://localhost:5173}
+  public-base-url: ${PUBLIC_BASE_URL:http://localhost:5173}
+
+  jwt:
+    # MUST be overridden in production (min 32 chars). Store in Secret Manager.
+    secret: ${JWT_SECRET:dev-only-secret-change-me-dev-only-secret-change-me}
+    ttl-hours: ${JWT_TTL_HOURS:72}
+
+  # When true, OTPs are returned in the API response and payments/notifications run in mock mode
+  # if their keys are missing. Never enable in production.
+  dev-mode: ${DEV_MODE:true}
+
+  seed:
+    admin-phone: ${ADMIN_PHONE:9999999999}
+    admin-password: ${ADMIN_PASSWORD:Admin@123}
+    admin-name: ${ADMIN_NAME:Owner}
+
+  company:
+    name: ${COMPANY_NAME:PestCare Services Pvt Ltd}
+    gstin: ${COMPANY_GSTIN:29ABCDE1234F1Z5}
+    address: ${COMPANY_ADDRESS:No. 12, MG Road, Bengaluru, Karnataka 560001}
+    state: ${COMPANY_STATE:Karnataka}
+    state-code: ${COMPANY_STATE_CODE:29}
+    phone: ${COMPANY_PHONE:+91 99999 99999}
+    email: ${COMPANY_EMAIL:support@pestcare.example}
+    invoice-prefix: ${INVOICE_PREFIX:PC}
+    sac-code: "998531"
+
+  razorpay:
+    key-id: ${RAZORPAY_KEY_ID:}
+    key-secret: ${RAZORPAY_KEY_SECRET:}
+    webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+
+  whatsapp:
+    # Meta WhatsApp Cloud API
+    phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID:}
+    access-token: ${WHATSAPP_ACCESS_TOKEN:}
+    template-language: ${WHATSAPP_TEMPLATE_LANG:en}
+
+  sms:
+    # MSG91 (DLT-registered templates required in India)
+    auth-key: ${MSG91_AUTH_KEY:}
+    otp-template-id: ${MSG91_OTP_TEMPLATE_ID:}
+    flow-template-id: ${MSG91_FLOW_TEMPLATE_ID:}
+
+  jobs:
+    # Cloud Scheduler calls POST /api/internal/jobs/daily with header X-Job-Token
+    token: ${JOBS_TOKEN:dev-job-token}
+    # Cloud Run scales to zero, so in-process scheduling is off by default there
+    in-process: ${JOBS_IN_PROCESS:false}
+
+  storage:
+    # "local" for development, "gcs" on GCP
+    provider: ${STORAGE_PROVIDER:local}
+    local-dir: ${STORAGE_LOCAL_DIR:./uploads}
+    gcs-bucket: ${GCS_BUCKET:}
