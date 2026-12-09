@@ -11,6 +11,18 @@ Booking, dispatch and billing for a pest control business serving homes and comm
 
 Automatic WhatsApp (Meta Cloud API) or SMS (MSG91) messages: booking confirmed, technician assigned, technician started, job completed, payment received, visit reminder the day before, AMC activated, AMC renewal due.
 
+## Brand colours
+
+Defined once as CSS variables at the top of `frontend/src/styles.css`.
+
+| Colour | HEX | Used for |
+|---|---|---|
+| Deep Blue | `#0D47A1` | Header, logo, navigation, titles |
+| Forest Green | `#2E7D32` | Icons, secondary buttons, prices, highlights |
+| Saffron Orange | `#F57C00` | Call-to-action buttons, important links |
+| Warm Gray | `#5D6D7E` | Body text, borders, secondary elements |
+| White | `#FFFFFF` | Backgrounds, cards |
+
 ## Tech stack
 
 - **Backend:** Java 21, Spring Boot 3.4, Spring Security (JWT), Spring Data JPA, Flyway, PostgreSQL, OpenPDF
