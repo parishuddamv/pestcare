@@ -17,9 +17,9 @@ Defined once as CSS variables at the top of `frontend/src/styles.css`.
 
 | Colour | HEX | Used for |
 |---|---|---|
-| Deep Blue | `#0D47A1` | Header, logo, navigation, titles |
+| Navy | `#183153` | Header, logo, navigation, titles |
 | Forest Green | `#2E7D32` | Icons, secondary buttons, prices, highlights |
-| Saffron Orange | `#F57C00` | Call-to-action buttons, important links |
+| Orange | `#F28C28` | Call-to-action buttons, important links |
 | Warm Gray | `#5D6D7E` | Body text, borders, secondary elements |
 | White | `#FFFFFF` | Backgrounds, cards |
 

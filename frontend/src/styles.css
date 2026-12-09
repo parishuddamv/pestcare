@@ -1,10 +1,10 @@
 :root {
   /* Brand palette */
-  --blue: #0D47A1;          /* Deep Blue (trust): headers, logo, navigation, titles */
-  --blue-soft: #e7eef8;
+  --blue: #183153;          /* Navy (trust): headers, logo, navigation, titles */
+  --blue-soft: #e8ebf0;
   --green: #2E7D32;         /* Forest Green (eco): icons, secondary buttons, highlights */
   --green-soft: #eaf3eb;
-  --orange: #F57C00;        /* Saffron Orange (action): CTA buttons, important links */
+  --orange: #F28C28;        /* Orange (action): CTA buttons, important links */
   --gray: #5D6D7E;          /* Warm Gray (neutral): body text, borders, secondary elements */
   --white: #FFFFFF;         /* White (cleanliness): backgrounds, cards */
   --ink: var(--gray);
@@ -48,7 +48,7 @@ p { margin: .25rem 0; }
 }
 .brand { color: #fff; text-decoration: none; font-weight: 700; font-size: 1.15rem; }
 .nav { display: flex; gap: .25rem; flex-wrap: wrap; align-items: center; }
-.nav a, .nav-logout { font-weight: 500; color: #e7eef8; text-decoration: none; padding: .35rem .65rem; border-radius: 8px; font-size: .95rem; }
+.nav a, .nav-logout { font-weight: 500; color: #dfe5ee; text-decoration: none; padding: .35rem .65rem; border-radius: 8px; font-size: .95rem; }
 .nav a.active { background: rgba(255,255,255,.18); color: #fff; }
 .nav .nav-logout { background: none; border: none; cursor: pointer; font: inherit; color: #e3edf9; text-decoration: none; }
 .footer { display: flex; justify-content: space-between; padding: 1rem 1.25rem; color: var(--muted); border-top: 1px solid var(--line); font-size: .9rem; }
@@ -80,7 +80,7 @@ label { display: flex; flex-direction: column; gap: .3rem; font-size: .9rem; fon
 input, select, textarea {
   font: inherit; padding: .6rem .7rem; border: 1px solid var(--line-strong); border-radius: 8px; background: #fff; color: var(--ink); width: 100%;
 }
-input:focus, select:focus, textarea:focus { outline: 2px solid rgba(13,71,161,.35); border-color: var(--blue); }
+input:focus, select:focus, textarea:focus { outline: 2px solid rgba(24,49,83,.35); border-color: var(--blue); }
 fieldset { border: 1px solid var(--line); border-radius: 8px; padding: .5rem .75rem; }
 legend { font-size: .9rem; font-weight: 600; padding: 0 .25rem; }
 .check { flex-direction: row; align-items: center; gap: .4rem; font-weight: 400; }

@@ -22,7 +22,7 @@ public class InvoicePdf {
     private static final Font BOLD = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9);
     private static final Font NORMAL = FontFactory.getFont(FontFactory.HELVETICA, 9);
     private static final Font SMALL = FontFactory.getFont(FontFactory.HELVETICA, 7, Color.DARK_GRAY);
-    private static final Color HEADER_BG = new Color(227, 237, 249); // brand navy, light tint
+    private static final Color HEADER_BG = new Color(232, 235, 240); // brand navy, light tint
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
     private final AppProperties props;
