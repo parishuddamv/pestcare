@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth'
-import { Layout } from './components/Layout'
+import { Contained, Layout } from './components/Layout'
+import { InspectionProvider } from './components/site/Inspection'
 import { Loading } from './components/ui'
 import { AdminBookings } from './pages/admin/Bookings'
 import { AdminDashboard, AdminNotifications } from './pages/admin/Dashboard'
@@ -10,7 +11,12 @@ import { Login, Profile, StaffLogin } from './pages/customer/Account'
 import { Business, ContractDetail, MyContracts } from './pages/customer/Amc'
 import { Book } from './pages/customer/Book'
 import { BookingDetail, MyBookings } from './pages/customer/Bookings'
-import { Home } from './pages/customer/Home'
+import { SiteAbout } from './pages/site/About'
+import { SiteContact } from './pages/site/Contact'
+import { SiteHome } from './pages/site/Home'
+import { SiteServiceDetail } from './pages/site/ServiceDetail'
+import { SiteServices } from './pages/site/Services'
+import { AdminEnquiries } from './pages/admin/Enquiries'
 import { TechJob, TechJobs } from './pages/tech/Tech'
 import type { Role } from './types'
 
@@ -20,7 +26,7 @@ function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
   if (loading) return <Loading />
   if (!user) return <Navigate to={role === 'CUSTOMER' ? '/login' : '/staff'} state={{ from: location }} replace />
   if (user.role !== role) return <Navigate to="/" replace />
-  return <>{children}</>
+  return role === 'CUSTOMER' ? <Contained>{children}</Contained> : <>{children}</>
 }
 
 function HomeRoute() {
@@ -28,20 +34,25 @@ function HomeRoute() {
   if (loading) return <Loading />
   if (user?.role === 'ADMIN') return <Navigate to="/admin" replace />
   if (user?.role === 'TECHNICIAN') return <Navigate to="/tech" replace />
-  return <Home />
+  return <SiteHome />
 }
 
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <InspectionProvider>
         <Routes>
           <Route element={<Layout />}>
             <Route path="/" element={<HomeRoute />} />
-            <Route path="/book/:serviceId" element={<Book />} />
-            <Route path="/business" element={<Business />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/staff" element={<StaffLogin />} />
+            <Route path="/services" element={<SiteServices />} />
+            <Route path="/services/:slug" element={<SiteServiceDetail />} />
+            <Route path="/about" element={<SiteAbout />} />
+            <Route path="/contact" element={<SiteContact />} />
+            <Route path="/book/:serviceId" element={<Contained><Book /></Contained>} />
+            <Route path="/business" element={<Contained><Business /></Contained>} />
+            <Route path="/login" element={<Contained><Login /></Contained>} />
+            <Route path="/staff" element={<Contained><StaffLogin /></Contained>} />
 
             <Route path="/bookings" element={<RequireRole role="CUSTOMER"><MyBookings /></RequireRole>} />
             <Route path="/bookings/:id" element={<RequireRole role="CUSTOMER"><BookingDetail /></RequireRole>} />
@@ -51,6 +62,7 @@ export default function App() {
 
             <Route path="/admin" element={<RequireRole role="ADMIN"><AdminDashboard /></RequireRole>} />
             <Route path="/admin/bookings" element={<RequireRole role="ADMIN"><AdminBookings /></RequireRole>} />
+            <Route path="/admin/enquiries" element={<RequireRole role="ADMIN"><AdminEnquiries /></RequireRole>} />
             <Route path="/admin/amc" element={<RequireRole role="ADMIN"><AdminAmc /></RequireRole>} />
             <Route path="/admin/amc/:id" element={<RequireRole role="ADMIN"><ContractDetail admin /></RequireRole>} />
             <Route path="/admin/technicians" element={<RequireRole role="ADMIN"><AdminTechnicians /></RequireRole>} />
@@ -65,6 +77,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
+        </InspectionProvider>
       </BrowserRouter>
     </AuthProvider>
   )

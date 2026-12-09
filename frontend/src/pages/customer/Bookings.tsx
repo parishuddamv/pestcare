@@ -147,6 +147,7 @@ function RatingBox({ booking, onSaved }: { booking: Booking; onSaved: (b: Bookin
       {!saved && (
         <>
           <textarea value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Tell us more (optional)" rows={2} />
+          <p className="muted small">Reviews of 4★ and above may appear on our website with your first name, last initial and city.</p>
           <button className="btn btn-primary btn-sm" disabled={rating === 0} onClick={save}>Submit</button>
         </>
       )}

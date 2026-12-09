@@ -16,6 +16,7 @@ interface Dashboard {
   activeContracts: number
   quotedContracts: number
   renewalsDue30: number
+  newEnquiries: number
   revenueLast7Days: { date: string; revenue: number }[]
 }
 
@@ -30,6 +31,7 @@ export function AdminDashboard() {
     <div className="stack">
       <h1>Dashboard</h1>
       <div className="stats">
+        <Stat label="New website enquiries" value={<Link to="/admin/enquiries">{d.newEnquiries}</Link>} tone={d.newEnquiries ? 'warn' : undefined} />
         <Stat label="Jobs today" value={d.todayJobs} />
         <Stat label="Completed today" value={d.todayCompleted} tone="ok" />
         <Stat label="In progress" value={d.inProgress} />

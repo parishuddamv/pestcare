@@ -293,6 +293,8 @@ function ServiceModal({ service, onClose, onSaved }: { service?: ServiceItem; on
     unitPrice: String(service?.unitPrice ?? 0), gstRate: String(service?.gstRate ?? 18),
     durationMinutes: String(service?.durationMinutes ?? 60), warrantyDays: String(service?.warrantyDays ?? 30),
     chemicals: service?.chemicals ?? '', active: service?.active ?? true,
+    slug: service?.slug ?? '', tagline: service?.tagline ?? '', signs: service?.signs ?? '',
+    inclusions: service?.inclusions ?? '', imageUrl: service?.imageUrl ?? '',
   })
   const [error, setError] = useState<string | null>(null)
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
@@ -335,6 +337,17 @@ function ServiceModal({ service, onClose, onSaved }: { service?: ServiceItem; on
         <label>Description<textarea value={f.description} onChange={set('description')} rows={2} /></label>
         <label>Chemicals<input value={f.chemicals} onChange={set('chemicals')} /></label>
         <label className="check"><input type="checkbox" checked={f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} /> Show to customers</label>
+        <fieldset className="stack">
+          <legend>Website page</legend>
+          <div className="grid-2">
+            <label>Page URL<input value={f.slug} onChange={set('slug')} placeholder="e.g. cockroach-control (auto if empty)" /></label>
+            <label>Photo URL<input value={f.imageUrl} onChange={set('imageUrl')} placeholder="/images/services/cockroach-control.jpg" /></label>
+          </div>
+          <label>Tagline (shown under the page title)<input value={f.tagline} onChange={set('tagline')} maxLength={300} /></label>
+          <label>Signs of infestation (one per line)<textarea value={f.signs} onChange={set('signs')} rows={4} maxLength={2000} /></label>
+          <label>Price includes (one per line)<textarea value={f.inclusions} onChange={set('inclusions')} rows={3} maxLength={2000} /></label>
+          {f.slug && <a href={`/services/${f.slug}`} target="_blank" rel="noreferrer" className="small">Preview page ↗</a>}
+        </fieldset>
         <ErrorText error={error} />
         <button className="btn btn-primary">Save</button>
       </form>

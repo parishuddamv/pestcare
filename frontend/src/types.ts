@@ -44,6 +44,11 @@ export interface ServiceItem {
   warrantyDays: number
   chemicals?: string
   active: boolean
+  slug: string
+  tagline?: string
+  signs?: string
+  inclusions?: string
+  imageUrl?: string
 }
 
 export interface Quote {
@@ -183,6 +188,13 @@ export interface Invoice {
 export interface AppConfig {
   companyName: string
   companyPhone: string
+  companyEmail: string
+  whatsapp: string
+  hours: string
+  region: string
+  cities: string[]
+  certifications: string[]
+  social: { facebook?: string; instagram?: string; youtube?: string }
   razorpayKeyId?: string
   paymentsMock: boolean
   devMode: boolean
@@ -190,4 +202,37 @@ export interface AppConfig {
   propertyTypes: { value: string; commercial: boolean }[]
   frequencies: { value: Frequency; visitsPerYear: number }[]
   states: string[]
+}
+
+export interface PublicReview {
+  name: string
+  city: string
+  rating: number
+  text: string
+  service: string
+  date?: string
+}
+
+export interface ReviewSummary {
+  averageRating: number
+  reviewCount: number
+  homesServed: number
+  reviews: PublicReview[]
+}
+
+export type EnquiryStatus = 'NEW' | 'CONTACTED' | 'CONVERTED' | 'CLOSED'
+
+export interface Enquiry {
+  id: number
+  reference: string
+  name: string
+  phone: string
+  city?: string
+  pestType?: string
+  message?: string
+  source: 'CONTACT' | 'INSPECTION'
+  preferredDate?: string
+  status: EnquiryStatus
+  adminNotes?: string
+  createdAt: string
 }
