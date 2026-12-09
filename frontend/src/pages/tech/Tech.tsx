@@ -1,16 +1,54 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../../api'
 import { SignaturePad } from '../../components/SignaturePad'
 import { AuthImage, Badge, Empty, ErrorText, Loading, useLoad } from '../../components/ui'
 import { directionsUrl } from '../../lib/maps'
-import type { Booking } from '../../types'
+import type { Booking, StockLine } from '../../types'
 import { errorMessage, formatDate, formatINR, pretty, slotLabel, todayIST } from '../../utils'
 
 /** Mobile-first day view for technicians. */
+interface TodayAttendance { today?: { checkInAt: string; checkOutAt?: string } }
+
+/**
+ * Shares the technician's position every ~60 s while they are checked in and the app is open.
+ * The server rejects positions outside a shift, so this is never used to track people off duty.
+ */
+function useLocationSharing(onShift: boolean, bookingId?: number) {
+  const last = useRef(0)
+  useEffect(() => {
+    if (!onShift || !navigator.geolocation) return
+    const id = navigator.geolocation.watchPosition((p) => {
+      if (Date.now() - last.current < 55_000) return
+      last.current = Date.now()
+      api.post('/api/staff/me/location', { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy, bookingId })
+        .catch(() => undefined)
+    }, () => undefined, { enableHighAccuracy: true, maximumAge: 30_000 })
+    return () => navigator.geolocation.clearWatch(id)
+  }, [onShift, bookingId])
+}
+
 export function TechJobs() {
   const [date, setDate] = useState(todayIST())
   const { data, loading, error } = useLoad(() => api.get<Booking[]>(`/api/tech/jobs?date=${date}`), [date])
+  const att = useLoad(() => api.get<TodayAttendance>('/api/staff/me/attendance'))
+  const [shiftError, setShiftError] = useState<string | null>(null)
+  const onShift = Boolean(att.data?.today && !att.data.today.checkOutAt)
+  const active = data?.find((b) => b.status === 'IN_PROGRESS' || (b.status === 'ASSIGNED' && b.onTheWayAt))
+  useLocationSharing(onShift, active?.id)
+
+  const checkIn = async () => {
+    setShiftError(null)
+    const pos = await new Promise<{ lat?: number; lng?: number }>((resolve) => navigator.geolocation
+      ? navigator.geolocation.getCurrentPosition((p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }), () => resolve({}), { timeout: 8000 })
+      : resolve({}))
+    try {
+      await api.post('/api/staff/me/check-in', pos)
+      att.reload()
+    } catch (e) {
+      setShiftError(errorMessage(e))
+    }
+  }
   const open = data?.filter((b) => b.status !== 'COMPLETED') ?? []
   const shift = (days: number) => {
     const d = new Date(date + 'T00:00:00')
@@ -28,6 +66,15 @@ export function TechJobs() {
         </div>
         <button className="btn btn-ghost btn-sm" onClick={() => shift(1)}>›</button>
       </div>
+
+      {!att.loading && !att.data?.today && date === todayIST() && (
+        <div className="callout callout-warn">
+          <span>You're not checked in. Check in to start your day and share your location.</span>
+          <button className="btn btn-primary btn-sm" onClick={checkIn}>Check in</button>
+        </div>
+      )}
+      {onShift && <p className="small muted center">● On shift since {att.data?.today?.checkInAt.slice(11, 16)}. Location sharing is on.</p>}
+      <ErrorText error={shiftError} />
 
       {open.length > 1 && (
         <a className="btn btn-primary" href={directionsUrl(open.map((b) => b.address))} target="_blank" rel="noreferrer">
@@ -61,6 +108,8 @@ export function TechJob() {
   const [remarks, setRemarks] = useState('')
   const [signature, setSignature] = useState<string | null>(null)
   const [collected, setCollected] = useState<'' | 'CASH' | 'UPI_DIRECT'>('')
+  const { data: stock } = useLoad(() => api.get<StockLine[]>('/api/staff/me/stock'))
+  const [usage, setUsage] = useState<Record<number, string>>({})
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
 
@@ -86,8 +135,13 @@ export function TechJob() {
   const complete = (e: React.FormEvent) => {
     e.preventDefault()
     if (b.paymentStatus === 'PENDING' && !collected && !confirm('Payment is pending. Complete without collecting?')) return
+    const usageLines = Object.entries(usage).filter(([, q]) => Number(q) > 0).map(([itemId, q]) => ({ itemId: Number(itemId), quantity: Number(q) }))
+    const auto = usageLines.map((u) => {
+      const item = stock?.find((s) => s.itemId === u.itemId)
+      return item ? `${item.name} ${u.quantity}${item.unit.toLowerCase()}` : ''
+    }).filter(Boolean).join(', ')
     run(() => api.post<Booking>(`/api/tech/jobs/${b.id}/complete`, {
-      chemicalsUsed: chemicals, remarks, signatureDataUrl: signature, collectedVia: collected || undefined,
+      chemicalsUsed: chemicals || auto, remarks, signatureDataUrl: signature, collectedVia: collected || undefined, usage: usageLines,
     }))
   }
 
@@ -117,6 +171,12 @@ export function TechJob() {
         </dl>
       </div>
 
+      {b.status === 'ASSIGNED' && !b.onTheWayAt && (
+        <button className="btn btn-ghost btn-lg" disabled={busy} onClick={() => run(() => api.post<Booking>(`/api/tech/jobs/${b.id}/on-the-way`))}>
+          🛵 I'm on my way
+        </button>
+      )}
+      {b.status === 'ASSIGNED' && b.onTheWayAt && <p className="small muted center">Customer notified that you're on the way.</p>}
       {b.status === 'ASSIGNED' && (
         <button className="btn btn-primary btn-lg" disabled={busy} onClick={() => run(() => api.post<Booking>(`/api/tech/jobs/${b.id}/start`))}>
           ▶ Start job
@@ -139,7 +199,21 @@ export function TechJob() {
       {b.status === 'IN_PROGRESS' && (
         <form className="card stack" onSubmit={complete}>
           <h3>Complete job</h3>
-          <label>Chemicals used<input value={chemicals} onChange={(e) => setChemicals(e.target.value)} required placeholder="e.g. Gel bait 10g, Imidacloprid 200ml" /></label>
+          {stock && stock.length > 0 && (
+            <fieldset className="stack">
+              <legend>Quantity used (from your stock)</legend>
+              {stock.map((s) => (
+                <label key={s.itemId} className="usage-row">
+                  <span>{s.name} <small className="muted">({Number(s.quantity)} {s.unit.toLowerCase()} with you)</small></span>
+                  <input type="number" min={0} max={Number(s.quantity)} step="0.01" inputMode="decimal" placeholder="0"
+                    value={usage[s.itemId] ?? ''} onChange={(e) => setUsage({ ...usage, [s.itemId]: e.target.value })} />
+                </label>
+              ))}
+            </fieldset>
+          )}
+          <label>Chemicals used{stock && stock.length > 0 ? ' (optional if entered above)' : ''}
+            <input value={chemicals} onChange={(e) => setChemicals(e.target.value)} required={!stock || stock.length === 0 || Object.values(usage).every((q) => !Number(q))}
+              placeholder="e.g. Gel bait 10g, Imidacloprid 200ml" /></label>
           <label>Remarks<textarea value={remarks} onChange={(e) => setRemarks(e.target.value)} rows={2} placeholder="Areas treated, advice given" /></label>
           {b.paymentStatus === 'PENDING' && (
             <fieldset>

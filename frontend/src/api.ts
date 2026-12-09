@@ -60,6 +60,7 @@ export const api = {
   post: <T>(path: string, body?: unknown) => request<T>('POST', path, body ?? {}),
   put: <T>(path: string, body?: unknown) => request<T>('PUT', path, body ?? {}),
   upload: <T>(path: string, form: FormData) => request<T>('POST', path, form),
+  del: <T>(path: string) => request<T>('DELETE', path),
 }
 
 /** Fetches an authenticated file (PDF, image) and returns an object URL. */

@@ -1,0 +1,100 @@
+import { useState, type ReactNode } from 'react'
+import {
+  Award, Bed, Bug, Droplets, Headphones, House, ImageIcon, Leaf, Rat, ShieldCheck, Sparkles, SprayCan, Star, CalendarCheck,
+} from 'lucide-react'
+import type { AppConfig } from '../../types'
+
+/** Line icon per pest type, shown in a soft green circle like the designs. */
+export function PestIcon({ pestType, size = 22 }: { pestType: string; size?: number }) {
+  const props = { size, strokeWidth: 1.8 }
+  switch (pestType) {
+    case 'COCKROACH': return <Bug {...props} />
+    case 'BEDBUG': return <Bed {...props} />
+    case 'RODENT': return <Rat {...props} />
+    case 'MOSQUITO': return <Droplets {...props} />
+    case 'TERMITE': return <House {...props} />
+    case 'DISINFECTION': return <Sparkles {...props} />
+    default: return <SprayCan {...props} />
+  }
+}
+
+export function IconCircle({ children, size = 'md', solid }: { children: ReactNode; size?: 'sm' | 'md' | 'lg'; solid?: boolean }) {
+  return <span className={`icon-circle icon-circle-${size} ${solid ? 'icon-circle-solid' : ''}`}>{children}</span>
+}
+
+/**
+ * Photo slot. Drop your own photos into frontend/public/images (see public/images/README.md).
+ * Until then a branded placeholder is shown, so the layout never breaks.
+ */
+export function Photo({ src, alt, className, icon }: { src?: string; alt: string; className?: string; icon?: ReactNode }) {
+  const [failed, setFailed] = useState(!src)
+  if (failed) {
+    return (
+      <div className={`photo-ph ${className ?? ''}`} role="img" aria-label={alt}>
+        {icon ?? <ImageIcon size={36} strokeWidth={1.4} />}
+      </div>
+    )
+  }
+  return <img src={src} alt={alt} className={className} loading="lazy" onError={() => setFailed(true)} />
+}
+
+export function Stars({ value, size = 16 }: { value: number; size?: number }) {
+  return (
+    <span className="stars-row" aria-label={`${value} out of 5`}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <Star key={n} size={size} className={n <= Math.round(value) ? 'star-fill' : 'star-empty'} />
+      ))}
+    </span>
+  )
+}
+
+/** Heading with the second part in the accent colour and a short underline, as in the designs. */
+export function TwoTone({ first, second, as = 'h1', inline }: { first: string; second?: string; as?: 'h1' | 'h2'; inline?: boolean }) {
+  const Tag = as
+  return (
+    <>
+      <Tag className={`two-tone ${as === 'h2' ? 'two-tone-sm' : ''}`}>
+        {first}{second && (inline ? ' ' : <br />)}{second && <span className="accent">{second}</span>}
+      </Tag>
+      <span className="underline-bar" />
+    </>
+  )
+}
+
+export function Eyebrow({ children, icon }: { children: ReactNode; icon?: ReactNode }) {
+  return <span className="eyebrow">{icon ?? <ShieldCheck size={16} />}{children}</span>
+}
+
+export function FeatureStrip() {
+  const items = [
+    { icon: <Leaf />, title: 'Eco-Friendly Solutions', text: 'Safe for you and nature' },
+    { icon: <ShieldCheck />, title: 'Trained Technicians', text: 'Background-verified professionals' },
+    { icon: <CalendarCheck />, title: 'On-Time Service', text: 'Punctual, reliable and hassle-free' },
+    { icon: <Headphones />, title: 'Customer Support', text: "We're here to help" },
+  ]
+  return (
+    <section className="feature-strip">
+      {items.map((i) => (
+        <div key={i.title} className="feature-item">
+          <span className="feature-icon">{i.icon}</span>
+          <div><b>{i.title}</b><span>{i.text}</span></div>
+        </div>
+      ))}
+    </section>
+  )
+}
+
+export function waLink(config: AppConfig | null, text = 'Hi, I need help with pest control.') {
+  const n = (config?.whatsapp ?? '').replace(/\D/g, '').slice(-10)
+  return `https://wa.me/91${n}?text=${encodeURIComponent(text)}`
+}
+
+export function telLink(config: AppConfig | null) {
+  return `tel:${(config?.companyPhone ?? '').replace(/[^\d+]/g, '')}`
+}
+
+export function brandName(config: AppConfig | null) {
+  return (config?.companyName ?? 'PestCare').replace(/\s+(Services\s+)?(Pvt\.?\s*Ltd\.?|Private Limited|LLP)$/i, '').replace(/\s+Services$/i, '')
+}
+
+export { Award }

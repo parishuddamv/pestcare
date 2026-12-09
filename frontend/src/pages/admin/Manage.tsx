@@ -295,6 +295,7 @@ function ServiceModal({ service, onClose, onSaved }: { service?: ServiceItem; on
     chemicals: service?.chemicals ?? '', active: service?.active ?? true,
     slug: service?.slug ?? '', tagline: service?.tagline ?? '', signs: service?.signs ?? '',
     inclusions: service?.inclusions ?? '', imageUrl: service?.imageUrl ?? '',
+    processSteps: service?.processSteps ?? '', highlights: service?.highlights ?? '', tips: service?.tips ?? '',
   })
   const [error, setError] = useState<string | null>(null)
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
@@ -346,6 +347,9 @@ function ServiceModal({ service, onClose, onSaved }: { service?: ServiceItem; on
           <label>Tagline (shown under the page title)<input value={f.tagline} onChange={set('tagline')} maxLength={300} /></label>
           <label>Signs of infestation (one per line)<textarea value={f.signs} onChange={set('signs')} rows={4} maxLength={2000} /></label>
           <label>Price includes (one per line)<textarea value={f.inclusions} onChange={set('inclusions')} rows={3} maxLength={2000} /></label>
+          <label>Process steps (one per line: Title|Description)<textarea value={f.processSteps} onChange={set('processSteps')} rows={4} maxLength={2000} placeholder="Inspection|We find the hiding spots" /></label>
+          <label>Highlights, up to 3 (Title|Description)<textarea value={f.highlights} onChange={set('highlights')} rows={3} maxLength={2000} /></label>
+          <label>Prevention tips (Title|Description)<textarea value={f.tips} onChange={set('tips')} rows={3} maxLength={2000} /></label>
           {f.slug && <a href={`/services/${f.slug}`} target="_blank" rel="noreferrer" className="small">Preview page ↗</a>}
         </fieldset>
         <ErrorText error={error} />

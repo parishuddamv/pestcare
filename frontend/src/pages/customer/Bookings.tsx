@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { api, downloadFile } from '../../api'
 import { useAuth } from '../../auth'
@@ -76,6 +76,8 @@ export function BookingDetail() {
         </div>
       )}
 
+      {b.status === 'ASSIGNED' && b.onTheWayAt && <LiveTracking bookingId={b.id} />}
+
       {b.status !== 'CANCELLED' && b.status !== 'PENDING_PAYMENT' && (
         <ol className="progress">
           {STEPS.map((s, i) => <li key={s} className={i <= stepIndex ? 'done' : ''}>{pretty(s)}</li>)}
@@ -113,6 +115,11 @@ export function BookingDetail() {
         {b.invoiceId && (
           <button className="btn btn-ghost" onClick={() => downloadFile(`/api/invoices/${b.invoiceId}/pdf`, `${b.invoiceNo?.replace(/\//g, '-')}.pdf`)}>
             🧾 Download GST invoice
+          </button>
+        )}
+        {b.status === 'COMPLETED' && (
+          <button className="btn btn-ghost" onClick={() => downloadFile(`/api/bookings/${b.id}/certificate.pdf`, `certificate-${b.bookingNo}.pdf`)}>
+            📄 Service certificate
           </button>
         )}
         {canChange && <button className="btn btn-ghost" onClick={() => setRescheduling(true)}>Reschedule</button>}
@@ -182,5 +189,28 @@ export function RescheduleModal({ booking, path, onClose, onSaved }: {
         <button className="btn btn-primary" onClick={save}>Save</button>
       </div>
     </Modal>
+  )
+}
+
+/** Technician's live position while they are on the way (refreshes every 30 s). */
+function LiveTracking({ bookingId }: { bookingId: number }) {
+  const [t, setT] = useState<{ available: boolean; lat?: number; lng?: number; updatedAt?: string; technicianName?: string; destLat?: number; destLng?: number }>()
+  useEffect(() => {
+    let alive = true
+    const load = () => api.get<typeof t>(`/api/bookings/${bookingId}/tracking`).then((r) => alive && setT(r)).catch(() => undefined)
+    load()
+    const id = setInterval(load, 30_000)
+    return () => { alive = false; clearInterval(id) }
+  }, [bookingId])
+  if (!t) return null
+  const route = t.available && t.lat != null
+    ? `https://www.google.com/maps/dir/?api=1&origin=${t.lat},${t.lng}${t.destLat != null ? `&destination=${t.destLat},${t.destLng}` : ''}`
+    : undefined
+  return (
+    <div className="callout">
+      <span>🛵 <b>Your technician is on the way.</b>{t.available && t.updatedAt && <> Last seen {formatDateTime(t.updatedAt)}.</>}
+        {!t.available && ' Live location will appear once their phone shares it.'}</span>
+      {route && <a className="btn btn-primary btn-sm" href={route} target="_blank" rel="noreferrer">Track on map</a>}
+    </div>
   )
 }

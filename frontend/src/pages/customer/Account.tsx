@@ -50,7 +50,9 @@ export function StaffLogin() {
 }
 
 export function home(u: User) {
-  return u.role === 'ADMIN' ? '/admin' : u.role === 'TECHNICIAN' ? '/tech' : '/bookings'
+  if (u.role === 'TECHNICIAN') return '/tech'
+  if (u.role === 'CUSTOMER') return u.businessAccountId ? '/portal' : '/bookings'
+  return u.permissions.includes('DASHBOARD') ? '/admin' : '/me'
 }
 
 export function Profile() {

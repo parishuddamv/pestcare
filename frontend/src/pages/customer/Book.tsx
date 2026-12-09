@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api } from '../../api'
 import { useAuth } from '../../auth'
 import { AddressPicker } from '../../components/AddressPicker'
@@ -12,11 +12,12 @@ export function Book() {
   const { serviceId } = useParams()
   const { user, config } = useAuth()
   const navigate = useNavigate()
+  const [params] = useSearchParams()
   const { data: service, error: loadError } = useLoad(() => api.get<ServiceItem>(`/api/catalog/services/${serviceId}`), [serviceId])
 
   const [propertyType, setPropertyType] = useState('')
-  const [bhk, setBhk] = useState(2)
-  const [area, setArea] = useState(1000)
+  const [bhk, setBhk] = useState(Number(params.get('bhk')) || 2)
+  const [area, setArea] = useState(Number(params.get('area')) || 1000)
   const [date, setDate] = useState(todayIST(1))
   const [slot, setSlot] = useState('')
   const [addressId, setAddressId] = useState<number>()

@@ -7,7 +7,27 @@ Booking, dispatch and billing for a pest control business serving homes and comm
 | **Customers** (web, mobile-friendly) | Browse services, instant quote by BHK / sq ft, pick date and slot, Google Maps address search, OTP login, pay by UPI/cards (Razorpay) or after service, track status, download GST invoice, rate the service |
 | **Businesses** | Instant AMC (Annual Maintenance Contract) quote, pay online, all visits scheduled automatically, invoice with their GSTIN |
 | **Office / admin** | Dashboard, dispatch board, nearest-technician suggestions, phone bookings, AMC management (negotiated price, offline payment, renewals), technicians, services and pricing, GST invoice register with CSV export for GSTR-1, notification log |
-| **Technicians** (phone, installable PWA) | Today's jobs, one-tap route for the day in Google Maps, call/WhatsApp customer, start job, before/after photos, chemicals used, customer signature, record cash/UPI collected |
+| **Technicians** (phone, installable PWA) | Check in/out, today's jobs, one-tap route for the day, "On my way" (customer gets a live tracking link), before/after photos, chemical quantities from their stock, customer signature, cash/UPI collected, leave requests, own performance |
+| **Business clients** (`/portal`) | Company account with several sites and colleagues, contracts per site, visit history, downloadable service certificates and AMC certificates for audits |
+| **Website** (Bengaluru) | Home, services, pages per pest (cockroach, termite, mosquito, rodent…), AMC plans, Pest Tips blog, About, Contact & Book, free-inspection requests, WhatsApp/call buttons |
+
+### Staff roles
+
+| Role | Can use |
+|---|---|
+| Admin | Everything, including staff accounts, salaries and expenses |
+| Manager | Bookings, dispatch, live map, AMC, business clients, inventory, services, blog, leave approval |
+| Dispatcher | Bookings, enquiries, customers, live map (telecaller) |
+| Accountant | GST invoices, expenses, profit & loss, payouts |
+| Technician | Field app only |
+
+### Office modules
+- **Attendance & leave:** daily board (on duty / on leave / absent), monthly report, leave approval. Sundays are weekly off.
+- **Performance & payouts:** jobs, ratings, on-time starts and cash held per technician; net pay = salary + jobs × incentive − unpaid leave; paying records a salary expense.
+- **Live map:** technicians' positions (shared only while checked in) and today's jobs on a Bengaluru map.
+- **Inventory:** stock in (purchases become expenses), issue/return to technicians, usage recorded per job, low-stock alerts on the dashboard and by WhatsApp.
+- **Expenses & profit and loss:** revenue from invoices vs expenses, GST payable (output − input), revenue by service, area and technician, 12-month chart, CSV export.
+- **Blog:** write and publish Pest Tips articles (simple markdown).
 
 Automatic WhatsApp (Meta Cloud API) or SMS (MSG91) messages: booking confirmed, technician assigned, technician started, job completed, payment received, visit reminder the day before, AMC activated, AMC renewal due.
 
@@ -83,6 +103,12 @@ All settings are environment variables (see `backend/src/main/resources/applicat
 | `STORAGE_PROVIDER` (`local`/`gcs`), `GCS_BUCKET` | Where photos and signatures go |
 | `CORS_ORIGINS`, `PUBLIC_BASE_URL` | Frontend URL(s) |
 | `JOBS_TOKEN`, `JOBS_IN_PROCESS` | Daily job auth token; `true` to run it in-process instead of via Cloud Scheduler |
+| `SITE_REGION`, `SITE_CITIES` | City shown on the website (default Bengaluru) and the localities you serve |
+| `SITE_WHATSAPP`, `SITE_HOURS` | WhatsApp number for chat buttons, opening hours |
+| `SITE_ALERT_PHONE` | Office mobile that gets a WhatsApp/SMS for each new enquiry and low-stock alerts |
+| `SITE_CERTIFICATIONS` | Comma-separated, e.g. `ISO 9001:2015 Certified`. Shown on About; leave empty until you hold them |
+| `SITE_FACEBOOK`, `SITE_INSTAGRAM`, `SITE_YOUTUBE` | Social links in the footer (hidden when empty) |
+| `SITE_HOMES_SERVED_BASE` | Customers served before this app, added to the live "trusted by" count |
 | `VITE_GOOGLE_MAPS_API_KEY` (frontend build) | Maps JavaScript API + Places API (New) + Geocoding API. Restrict by HTTP referrer |
 
 ### Razorpay
@@ -106,6 +132,11 @@ In Meta Business Manager, create and get approval for these **utility** template
 | `pc_visit_reminder` | service, booking no, date, slot |
 | `pc_amc_activated` | name, contract no, start, end, visits |
 | `pc_amc_renewal_due` | name, contract no, end date |
+| `pc_enquiry_received` | name, company, reference |
+| `pc_new_enquiry` (to office) | name, phone, area, pest |
+| `pc_technician_on_the_way` | name, technician, booking no, tracking link |
+| `pc_leave_decided` (to staff) | name, dates, approved/rejected |
+| `pc_low_stock` (to office) | count, item names |
 
 SMS (MSG91) is the fallback. Indian SMS requires DLT registration of your sender ID and templates. Customer OTPs always go by SMS (`MSG91_OTP_TEMPLATE_ID`).
 
@@ -151,6 +182,15 @@ Cloud Run scales to zero; Cloud SQL `db-f1-micro` is the main fixed cost (a few 
 - [ ] WhatsApp templates approved; MSG91 DLT templates approved
 - [ ] Google Maps key restricted to your domain
 - [ ] Privacy policy and terms pages (DPDP Act 2023): you store customer phone numbers and addresses
+
+### Photos
+The website shows branded placeholders until you add real photos. Put JPGs in `frontend/public/images/`:
+`hero-home.jpg`, `team.jpg`, `services/<service-page-url>.jpg` (e.g. `services/cockroach-control.jpg`) and `blog/<article-url>.jpg`,
+or set a photo URL per service / article in the admin screens. Use photos you own or have licensed.
+
+### Reviews and claims
+Testimonials and ratings on the website come only from real customer ratings (4★+ with written feedback). Nothing is shown
+until customers rate completed jobs. Certifications appear only when set in `SITE_CERTIFICATIONS`.
 
 ## Ideas for the next version
 

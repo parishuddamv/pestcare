@@ -220,6 +220,11 @@ export function ContractDetail({ admin = false }: { admin?: boolean }) {
             🧾 Download GST invoice
           </button>
         )}
+        {(c.status === 'ACTIVE' || c.status === 'EXPIRED') && (
+          <button className="btn btn-ghost" onClick={() => downloadFile(`/api/amc/${c.id}/certificate.pdf`, `amc-certificate-${c.contractNo}.pdf`)}>
+            📄 AMC certificate
+          </button>
+        )}
         {admin && (c.status === 'ACTIVE' || c.status === 'EXPIRED') && (
           <button className="btn btn-ghost" onClick={() => act(() => api.post<Contract>(`/api/admin/amc/${c.id}/renew`))}>Create renewal quote</button>
         )}

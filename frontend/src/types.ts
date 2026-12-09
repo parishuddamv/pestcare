@@ -1,4 +1,5 @@
-export type Role = 'CUSTOMER' | 'ADMIN' | 'TECHNICIAN'
+export type Role = 'CUSTOMER' | 'ADMIN' | 'MANAGER' | 'DISPATCHER' | 'ACCOUNTANT' | 'TECHNICIAN'
+export type Permission = 'DASHBOARD' | 'DISPATCH' | 'AMC' | 'CATALOG' | 'FINANCE' | 'INVENTORY' | 'LEAVES' | 'STAFF' | 'SELF'
 
 export interface User {
   id: number
@@ -9,6 +10,9 @@ export interface User {
   businessName?: string
   gstin?: string
   active: boolean
+  permissions: Permission[]
+  businessAccountId?: number
+  businessOwner: boolean
 }
 
 export interface Address {
@@ -22,6 +26,8 @@ export interface Address {
   lat?: number
   lng?: number
   full: string
+  siteName?: string
+  businessAccountId?: number
 }
 
 export type AddressInput = Omit<Address, 'id' | 'full'>
@@ -49,6 +55,9 @@ export interface ServiceItem {
   signs?: string
   inclusions?: string
   imageUrl?: string
+  processSteps?: string
+  highlights?: string
+  tips?: string
 }
 
 export interface Quote {
@@ -103,6 +112,8 @@ export interface Booking {
   createdAt: string
   invoiceId?: number
   invoiceNo?: string
+  onTheWayAt?: string
+  siteName?: string
 }
 
 export type Frequency = 'MONTHLY' | 'BIMONTHLY' | 'QUARTERLY' | 'HALF_YEARLY'
@@ -235,4 +246,30 @@ export interface Enquiry {
   status: EnquiryStatus
   adminNotes?: string
   createdAt: string
+}
+
+export interface BlogSummary {
+  id: number
+  slug: string
+  title: string
+  excerpt?: string
+  category: BlogCategory
+  coverImageUrl?: string
+  readMinutes: number
+  publishedAt?: string
+}
+
+export type BlogCategory = 'COCKROACH' | 'MOSQUITO' | 'TERMITE' | 'RODENT' | 'GENERAL' | 'MONSOON'
+
+export interface BlogPost extends BlogSummary {
+  content: string
+  status: 'DRAFT' | 'PUBLISHED'
+  updatedAt: string
+}
+
+export interface StockLine {
+  itemId: number
+  name: string
+  unit: string
+  quantity: number
 }

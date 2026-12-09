@@ -207,3 +207,53 @@ ul.plain { list-style: none; padding: 0; margin: 0; }
   .details { grid-template-columns: 1fr; }
   .details dt { margin-top: .3rem; }
 }
+
+/* ---------------- office (admin) layout ---------------- */
+.office { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; background: #f7f9fc; }
+.office-side { background: var(--blue); color: #dfe5ee; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.office-brand { display: flex; align-items: center; gap: .5rem; color: #fff; text-decoration: none; font-weight: 700; font-size: 1.05rem; padding: 1rem 1.1rem; border-bottom: 1px solid rgba(255,255,255,.1); }
+.office-brand svg { color: var(--orange); }
+.office-side nav { flex: 1; padding: .5rem 0; }
+.office-group { display: flex; flex-direction: column; padding: .4rem 0; }
+.office-group > span { font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: #8fa0b8; padding: .4rem 1.1rem; font-weight: 700; }
+.office-group a { display: flex; align-items: center; gap: .6rem; color: #dfe5ee; text-decoration: none; padding: .5rem 1.1rem; font-size: .92rem; border-left: 3px solid transparent; font-weight: 500; }
+.office-group a:hover { background: rgba(255,255,255,.06); color: #fff; }
+.office-group a.active { background: rgba(255,255,255,.1); color: #fff; border-left-color: var(--orange); }
+.office-user { padding: .9rem 1.1rem; border-top: 1px solid rgba(255,255,255,.1); display: flex; flex-direction: column; gap: .15rem; }
+.office-user b { color: #fff; }
+.office-user small { text-transform: capitalize; color: #8fa0b8; }
+.office-user .link { color: #dfe5ee; text-decoration: none; display: inline-flex; align-items: center; gap: .3rem; margin-top: .3rem; font-weight: 500; }
+.office-main { min-width: 0; }
+.office-top { display: none; align-items: center; gap: .8rem; padding: .6rem 1rem; background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
+.office .container { max-width: 1280px; }
+.office .stat, .office .card, .office .table-wrap { background: #fff; }
+.menu-btn { background: none; border: none; cursor: pointer; color: var(--blue); }
+
+@media (max-width: 900px) {
+  .office { grid-template-columns: 1fr; }
+  .office-side { position: fixed; left: 0; top: 0; bottom: 0; width: 260px; z-index: 50; transform: translateX(-100%); transition: transform .2s; }
+  .office-nav-open .office-side { transform: none; box-shadow: 0 0 40px rgba(0,0,0,.3); }
+  .office-top { display: flex; }
+}
+
+/* misc used by office screens */
+.cards-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .8rem; }
+.role-help { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .5rem; }
+.role-help > div { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: .6rem .8rem; font-size: .85rem; display: flex; flex-direction: column; }
+.role-help b { color: var(--blue); }
+.text-warn { color: var(--warn); font-weight: 600; }
+.live-map { height: 420px; border-radius: 14px; border: 1px solid var(--line); background: var(--blue-soft); }
+.bars-pair .bar-col { gap: .3rem; }
+.bar-pair { display: flex; gap: 2px; align-items: flex-end; height: 100%; width: 100%; }
+.bar-pair .bar { flex: 1; }
+.bar-exp { background: var(--orange) !important; }
+.legend { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 .2rem 0 .6rem; vertical-align: middle; }
+.legend-rev { background: var(--blue); }
+.legend-exp { background: var(--orange); }
+.breakdown { display: flex; flex-direction: column; gap: .25rem; padding: .4rem 0; border-bottom: 1px solid var(--line); }
+.meter { display: block; height: 6px; background: var(--blue-soft); border-radius: 4px; overflow: hidden; }
+.meter > span { display: block; height: 100%; background: var(--green); }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .88rem; }
+.usage-row { display: grid; grid-template-columns: 1fr 110px; gap: .6rem; align-items: center; font-weight: 400; }
+.callout svg { vertical-align: -3px; }
+h1 svg { vertical-align: -3px; }

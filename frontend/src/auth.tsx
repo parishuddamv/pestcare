@@ -58,3 +58,11 @@ export function useAuth() {
   if (!ctx) throw new Error('useAuth must be used inside AuthProvider')
   return ctx
 }
+
+/** True when the signed-in user's role grants the permission. */
+export function useCan() {
+  const { user } = useAuth()
+  return (p: import('./types').Permission) => Boolean(user?.permissions?.includes(p))
+}
+
+export const isOffice = (role?: string) => role === 'ADMIN' || role === 'MANAGER' || role === 'DISPATCHER' || role === 'ACCOUNTANT'
