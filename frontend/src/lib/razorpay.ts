@@ -59,7 +59,7 @@ export async function openCheckout(order: OrderResponse, companyName: string): P
       name: companyName,
       description: order.description,
       prefill: { name: order.customerName, contact: '+91' + order.customerPhone, email: order.customerEmail },
-      theme: { color: '#1b5e20' },
+      theme: { color: '#0D47A1' },
       handler: async (r: RazorpayResponse) => {
         try {
           await verify(r.razorpay_order_id, r.razorpay_payment_id, r.razorpay_signature)
