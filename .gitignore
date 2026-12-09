@@ -20,3 +20,4 @@ service-account*.json
 .vscode/
 *.iml
 .DS_Store
+frontend/*.tsbuildinfo
