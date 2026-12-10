@@ -191,7 +191,9 @@ export function ProcessSteps({ steps: custom }: { steps?: { title: string; text:
     <div className="process">
       {steps.map((s, i) => (
         <div key={s.title + i} className="process-step">
-          <IconCircle size="lg">{icons[i % icons.length]}</IconCircle>
+          {stepImage(s.title, i, steps.length)
+            ? <img src={stepImage(s.title, i, steps.length)} alt="" className="step-img" width={76} height={76} loading="lazy" decoding="async" />
+            : <IconCircle size="lg">{icons[i % icons.length]}</IconCircle>}
           <span className="step-no">{i + 1}</span>
           <h3>{s.title}</h3>
           <p>{s.text}</p>
@@ -200,6 +202,16 @@ export function ProcessSteps({ steps: custom }: { steps?: { title: string; text:
       ))}
     </div>
   )
+}
+
+/** Picture icon for a process step: matched on its title, else by position for the standard 3-step process. */
+function stepImage(title: string, i: number, count: number) {
+  const t = title.toLowerCase()
+  if (/inspect|survey|assess|audit|identif/.test(t)) return '/images/site/icons/step-inspection.webp'
+  if (/treat|spray|appl|gel|bait|fog|drill|inject|disinfect|sanitis/.test(t)) return '/images/site/icons/step-treatment.webp'
+  if (/follow|warrant|protect|monitor|prevent|report|seal/.test(t)) return '/images/site/icons/step-follow-up.webp'
+  if (count === 3) return ['/images/site/icons/step-inspection.webp', '/images/site/icons/step-treatment.webp', '/images/site/icons/step-follow-up.webp'][i]
+  return undefined
 }
 
 /** Parses "Title|Text" lines stored on a service. */

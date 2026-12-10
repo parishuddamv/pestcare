@@ -631,3 +631,10 @@ label.with-icon > span svg { color: var(--orange); }
 /* Customer portal */
 .app-portal .site-main { background: transparent; }
 .app-header { background: rgba(255, 255, 255, .9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom-color: var(--leaf-200); }
+
+/* Picture icons: process steps and signs */
+.step-img { width: 76px; height: 76px; border-radius: 50%; box-shadow: 0 8px 20px rgba(46, 90, 50, .16); background: transparent; }
+.sign-card { display: flex; flex-direction: column; align-items: center; gap: .15rem; }
+.sign-img { width: 56px; height: 56px; object-fit: contain; margin-bottom: .35rem; filter: drop-shadow(0 4px 6px rgba(24, 49, 83, .12)); }
+.sign-icon { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--leaf-100, #ecf5e9); margin-bottom: .35rem; }
+.sign-card .sign-icon svg { margin: 0; color: var(--green); }

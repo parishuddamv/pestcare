@@ -18,7 +18,19 @@ import { ProcessSteps, pairs } from './Home'
 const lines = (s?: string) => (s ?? '').split('\n').map((l) => l.trim()).filter(Boolean)
 const rupees = (n: number) => formatINR(n).replace(/\.00$/, '')
 /** "Droppings (small black specks) in cabinets" -> "Droppings" */
-const signTitle = (x: string) => x.split(/\s*[(,]|\s+(?:in|on|near|at|after|or)\s+/)[0].split(' ').slice(0, 4).join(' ')
+/** Short heading for a sign: the part before "in/on/under/near…", at most 4 words. */
+const signTitle = (x: string) =>
+  x.split(/\s*[(,;:–-]\s*|\s+(?:in|on|under|inside|behind|near|at|around|along|from|after|during|or|and|with|especially)\s+/i)[0]
+    .split(' ').slice(0, 4).join(' ')
+
+/** Picture icon for a sign, matched on its wording; otherwise the service's pest icon. */
+function signImage(x: string) {
+  const t = x.toLowerCase()
+  if (/cockroach|roach/.test(t)) return '/images/site/icons/sign-cockroach.webp'
+  if (/wire|cable|chew|gnaw|bite marks on/.test(t)) return '/images/site/icons/sign-wires.webp'
+  if (/dropping|specks|faec|feces|pellet|frass/.test(t)) return '/images/site/icons/sign-droppings.webp'
+  return undefined
+}
 
 export function SiteServiceDetail() {
   const { slug } = useParams()
@@ -115,7 +127,9 @@ export function SiteServiceDetail() {
             <div className="signs-cards">
               {signs.map((x) => (
                 <div key={x} className="sign-card">
-                  <PestIcon pestType={s.pestType} size={26} />
+                  {signImage(x)
+                    ? <img src={signImage(x)} alt="" className="sign-img" width={56} height={56} loading="lazy" decoding="async" />
+                    : <span className="sign-icon"><PestIcon pestType={s.pestType} size={26} /></span>}
                   <b>{signTitle(x)}</b>
                   {x}
                 </div>
