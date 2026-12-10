@@ -277,7 +277,7 @@ picture { display: contents; }
 /* Header fit: the eco badge and full phone number only when there is room for them */
 .site-header-inner { max-width: 1400px; }
 .eco-badge { display: none; } /* "Eco-friendly" is already in the strip under the hero */
-@media (max-width: 1480px) and (min-width: 1201px) {
+@media (min-width: 1201px) {
   .phone-pill { font-size: 0; gap: 0; padding: .62rem .7rem; }
   .phone-pill svg { width: 18px; height: 18px; }
 }
@@ -356,3 +356,26 @@ picture { display: contents; }
   .hero-segments { grid-template-columns: 1fr; }
   .hero-inset { width: 40%; top: .6rem; right: .6rem; }
 }
+
+/* Customer Login (header) */
+.login-btn { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; padding: .55rem .95rem; border-radius: 10px;
+  border: 1.5px solid rgba(24, 49, 83, .25); background: rgba(255, 255, 255, .85); color: var(--blue); font-weight: 600; font-size: .93rem;
+  text-decoration: none; transition: border-color .2s var(--ease), background-color .2s var(--ease), transform .2s var(--ease); }
+.login-btn:hover { border-color: var(--blue); background: #fff; transform: translateY(-1px); color: var(--blue); }
+.login-btn svg { color: var(--green); }
+.login-short { display: none; }
+@media (max-width: 1480px) { .login-full { display: none; } .login-short { display: inline; } }
+@media (max-width: 1300px) and (min-width: 1201px) {
+  .login-short { display: none; }
+  .login-btn { padding: .55rem .65rem; }
+  .header-cta { padding-left: .85rem; padding-right: .85rem; font-size: .9rem; }
+  .site-header-actions { gap: .5rem; }
+}
+@media (max-width: 1200px) { .login-btn { display: none; } } /* in the mobile menu instead */
+
+/* No access screen */
+.no-access { max-width: 520px; margin: 4rem auto; text-align: center; display: grid; gap: .8rem; justify-items: center; padding: 2rem 1.5rem;
+  background: #fff; border-radius: 18px; border: 1px solid var(--line, #e5e7eb); box-shadow: 0 12px 30px rgba(24, 49, 83, .08); }
+.no-access-icon { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: #ffeded; color: #e05555; }
+.no-access h1 { font-size: 1.4rem; margin: 0; color: var(--blue); }
+.no-access p { margin: 0; color: var(--gray); }

@@ -21,6 +21,26 @@ Booking, dispatch and billing for a pest control business serving homes and comm
 | Accountant | GST invoices, expenses, profit & loss, payouts |
 | Technician | Field app only |
 
+### Who signs in where, and what they can do
+
+| Who | Signs in at | With | Can do |
+|---|---|---|---|
+| Customer | `app…/login` (Customer Login button on the website) | Mobile number + OTP | Own bookings, payments, invoices, AMC contracts, profile; cancel or reschedule own bookings |
+| Business client owner | `app…/login` | OTP | Everything a customer can for all company sites, plus company details and members |
+| Business client member | `app…/login` | OTP | Book and view visits for company sites, add sites |
+| Office staff (Admin, Manager, Dispatcher, Accountant) | `app…/staff` | Phone + password | Only the office screens their role allows (table above); the menu hides the rest |
+| Technician | `app…/staff` | Phone + password | Field app: assigned jobs, attendance, leave, stock |
+
+Rules the server enforces on every request:
+- Staff numbers cannot sign in with customer OTP; they must use their password.
+- The role and active status are read from the database on each request, so a role change or deactivation
+  applies immediately (no waiting for the 72-hour login to expire).
+- Customers only see their own (or their company's) bookings, contracts and invoices; technicians only their assigned jobs.
+- Cancelling or rescheduling a booking needs the customer or an office role with dispatch access; technicians
+  and accountants can view a booking but not change it.
+- Opening a page your role does not allow shows "You don't have access to this page" instead of a blank redirect.
+These rules are covered by `backend/src/test/java/com/pestcare/AccessControlTest.java`.
+
 ### Office modules
 - **Attendance & leave:** daily board (on duty / on leave / absent), monthly report, leave approval. Sundays are weekly off.
 - **Performance & payouts:** jobs, ratings, on-time starts and cash held per technician; net pay = salary + jobs × incentive − unpaid leave; paying records a salary expense.

@@ -9,6 +9,16 @@ import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Long> {
 
+    /** Current role and status, checked on every request so role changes and deactivation apply at once. */
+    interface AccessView {
+        Role getRole();
+        boolean isActive();
+        String getName();
+    }
+
+    @Query("select u.role as role, u.active as active, u.name as name from User u where u.id = :id")
+    Optional<AccessView> findAccess(@Param("id") Long id);
+
     Optional<User> findByPhone(String phone);
 
     boolean existsByRole(Role role);

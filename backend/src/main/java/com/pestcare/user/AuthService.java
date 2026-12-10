@@ -45,6 +45,7 @@ public class AuthService {
         if (otps.countByPhoneAndCreatedAtAfter(phone, LocalDateTime.now().minusHours(1)) >= MAX_OTP_PER_HOUR) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Too many OTP requests. Try again in an hour.");
         }
+        rejectStaff(users.findByPhone(phone).orElse(null));
         String code = Codes.otp();
         OtpCode otp = new OtpCode();
         otp.setPhone(phone);
@@ -84,10 +85,18 @@ public class AuthService {
             u.setRole(Role.CUSTOMER);
             return users.save(u);
         });
+        rejectStaff(user);
         if (!user.isActive()) {
             throw ApiException.forbidden();
         }
         return new AuthResponse(jwt.issue(user), UserDto.of(user));
+    }
+
+    /** OTP login is for customers only; staff accounts must sign in with their password. */
+    private static void rejectStaff(User user) {
+        if (user != null && user.getRole().isStaff()) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "This number belongs to a staff account. Please use Staff login with your password.");
+        }
     }
 
     /** Password login, used by admin and technician accounts. */

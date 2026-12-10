@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { siteHref } from '../../mode'
+import { appHref, siteHref } from '../../mode'
 import { SmartLink } from '../SmartLink'
 import {
   ArrowRight, Bed, Bug, Building2, CalendarCheck, ChevronDown, Droplets, SprayCan, ChevronRight, House, Landmark, Mail, MapPin, Menu, MessageCircle, Phone,
@@ -172,12 +172,16 @@ export function SiteHeader() {
             <button className="btn btn-primary" onClick={() => open()}>Book Inspection</button>
             <a className="btn btn-outline" href={telLink(config)}><Phone size={16} /> {config?.companyPhone}</a>
             <a className="btn btn-ghost" href={waLink(config)} target="_blank" rel="noreferrer"><MessageCircle size={16} /> WhatsApp us</a>
+            <SmartLink to={appHref('/login')} className="btn btn-ghost"><User size={16} /> Customer Login</SmartLink>
           </div>
         </nav>
 
         <div className="site-header-actions">
           <span className="eco-badge"><ShieldCheck size={26} /> <span>100% Safe &amp;<br />Eco-Friendly</span></span>
-          <a className="phone-pill" href={telLink(config)}><Phone size={17} /> {config?.companyPhone}</a>
+          <a className="phone-pill" href={telLink(config)} title={`Call ${config?.companyPhone ?? "us"}`} aria-label={`Call ${config?.companyPhone ?? "us"}`}><Phone size={17} /> {config?.companyPhone}</a>
+          <SmartLink to={appHref('/login')} className="login-btn" aria-label="Customer login">
+            <User size={17} /> <span className="login-full">Customer Login</span><span className="login-short">Login</span>
+          </SmartLink>
           <button className="btn btn-primary header-cta" onClick={() => open()}>Book Inspection</button>
           <button className="menu-btn" aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={(e) => { e.stopPropagation(); setMenuOpen(!menuOpen) }}>
             {menuOpen ? <X /> : <Menu />}
@@ -240,6 +244,7 @@ export function SiteFooter() {
           <Link to="/tips"><ChevronRight size={15} /> Pest Tips</Link>
           <Link to="/book-now"><ChevronRight size={15} /> Book a Service</Link>
           <Link to="/contact"><ChevronRight size={15} /> Contact Us</Link>
+          <SmartLink to={appHref('/login')}><ChevronRight size={15} /> Customer Login</SmartLink>
           <Link to="/privacy"><ChevronRight size={15} /> Privacy Policy</Link>
           <Link to="/terms"><ChevronRight size={15} /> Terms &amp; Conditions</Link>
         </div>

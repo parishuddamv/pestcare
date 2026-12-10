@@ -1,5 +1,6 @@
 import { lazy, type ReactNode } from 'react'
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Lock } from 'lucide-react'
 import { AuthProvider, isOffice, useAuth } from './auth'
 import { Contained, Layout } from './components/Layout'
 import { InspectionProvider } from './components/site/Inspection'
@@ -60,7 +61,7 @@ function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
   const location = useLocation()
   if (loading) return <Loading />
   if (!user) return <Navigate to={role === 'CUSTOMER' ? '/login' : '/staff'} state={{ from: location }} replace />
-  if (user.role !== role) return <Navigate to="/" replace />
+  if (user.role !== role) return <NoAccess need={role === 'CUSTOMER' ? 'a customer account' : role === 'TECHNICIAN' ? 'a technician account' : undefined} />
   return role === 'CUSTOMER' ? <Contained>{children}</Contained> : <>{children}</>
 }
 
@@ -70,8 +71,33 @@ function RequirePerm({ perm, children }: { perm: Permission | Permission[]; chil
   if (loading) return <Loading />
   if (!user) return <Navigate to="/staff" replace />
   const perms = Array.isArray(perm) ? perm : [perm]
-  if (!perms.some((p) => user.permissions?.includes(p))) return <Navigate to="/" replace />
+  if (!perms.some((p) => user.permissions?.includes(p))) return <NoAccess />
   return <>{children}</>
+}
+
+const ROLE_NAMES: Record<Role, string> = {
+  CUSTOMER: 'Customer', ADMIN: 'Admin', MANAGER: 'Manager', DISPATCHER: 'Dispatcher', ACCOUNTANT: 'Accountant', TECHNICIAN: 'Technician',
+}
+
+/** Shown when a signed-in user opens a page their role does not allow. */
+function NoAccess({ need }: { need?: string }) {
+  const { user, signOut } = useAuth()
+  return (
+    <Contained>
+      <div className="no-access" role="alert">
+        <span className="no-access-icon"><Lock size={28} /></span>
+        <h1>You don&apos;t have access to this page</h1>
+        <p>You&apos;re signed in as <b>{user?.name}</b> ({user ? ROLE_NAMES[user.role] : ''}).
+          {need ? ` This page needs ${need}.`
+            : user?.role === 'CUSTOMER' ? ' This page is for PestCare staff.'
+            : ' Your role does not include this section. Ask your admin if you need it.'}</p>
+        <div className="row wrap" style={{ justifyContent: 'center' }}>
+          <Link to="/" className="btn btn-primary">Go to my home</Link>
+          <button className="btn btn-outline" onClick={signOut}>Sign out</button>
+        </div>
+      </div>
+    </Contained>
+  )
 }
 
 function HomeRoute() {

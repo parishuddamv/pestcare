@@ -187,7 +187,7 @@ public class BookingService {
 
     @Transactional
     public BookingDto cancel(Long id, AuthUser user) {
-        Booking b = loadFor(id, user);
+        Booking b = loadForChange(id, user);
         if (!user.isOffice()) {
             if (!EnumSet.of(PENDING_PAYMENT, CONFIRMED, ASSIGNED).contains(b.getStatus())) {
                 throw ApiException.badRequest("This booking can no longer be cancelled");
@@ -204,7 +204,7 @@ public class BookingService {
 
     @Transactional
     public BookingDto reschedule(Long id, AuthUser user, RescheduleRequest req) {
-        Booking b = loadFor(id, user);
+        Booking b = loadForChange(id, user);
         if (!EnumSet.of(PENDING_PAYMENT, CONFIRMED, ASSIGNED).contains(b.getStatus())) {
             throw ApiException.badRequest("This booking can no longer be rescheduled");
         }
@@ -440,6 +440,18 @@ public class BookingService {
             case TECHNICIAN -> b.getTechnician() != null && b.getTechnician().getId().equals(user.id());
         };
         if (!allowed) throw ApiException.notFound("Booking");
+        return b;
+    }
+
+    /**
+     * Cancelling or rescheduling: the customer (or their business account), or office staff with the
+     * DISPATCH permission. Technicians and other office roles can view a booking but not change it.
+     */
+    private Booking loadForChange(Long id, AuthUser user) {
+        Booking b = loadFor(id, user);
+        if (user.role() == Role.TECHNICIAN || (user.isOffice() && !user.role().has(Permission.DISPATCH))) {
+            throw ApiException.forbidden();
+        }
         return b;
     }
 
