@@ -95,6 +95,7 @@ export function SiteAmcPlans() {
         <div className="section-head">
           <h2>OUR AMC PLANS</h2>
           <p>Quarterly visits | Preventive treatment | Priority support | Peace of mind</p>
+          <p><span className="save-tag">Save 15% vs single visits</span></p>
         </div>
         <div className="amc-plans">
           {PLANS.map((p) => (

@@ -5,6 +5,12 @@
   --green: #2E7D32;         /* Forest Green (eco): icons, secondary buttons, highlights */
   --green-soft: #eaf3eb;
   --orange: #F28C28;        /* Orange (action): CTA buttons, important links */
+  --amber: #FF8F00;         /* Warm Amber: richer partner for orange (button gradients, warm icons) */
+  --amber-soft: #fff3e0;
+  --gold: #D4A017;          /* Deep Gold (premium): ratings, highlights on navy, selected plans */
+  --gold-soft: #fbf4dc;
+  --coral: #FF6B6B;         /* Soft Coral (attention): warning signs, savings tags, gentle errors */
+  --coral-soft: #ffeded;
   --gray: #5D6D7E;          /* Warm Gray (neutral): body text, borders, secondary elements */
   --white: #FFFFFF;         /* White (cleanliness): backgrounds, cards */
   --ink: var(--gray);

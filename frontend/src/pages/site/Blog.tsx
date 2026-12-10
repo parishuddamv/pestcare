@@ -7,13 +7,13 @@ import { ErrorText, useCachedGet } from '../../components/ui'
 import type { BlogCategory, BlogPost, BlogSummary } from '../../types'
 import { formatDate } from '../../utils'
 
-export const BLOG_CATEGORIES: { value: BlogCategory; label: string; icon: ReactNode; tone?: 'green' }[] = [
-  { value: 'COCKROACH', label: 'Cockroach Control', icon: <Bug size={16} /> },
+export const BLOG_CATEGORIES: { value: BlogCategory; label: string; icon: ReactNode; tone?: 'green' | 'gold' | 'coral' | 'amber' }[] = [
+  { value: 'COCKROACH', label: 'Cockroach Control', icon: <Bug size={16} />, tone: 'coral' },
   { value: 'MOSQUITO', label: 'Mosquito Control', icon: <Droplets size={16} />, tone: 'green' },
-  { value: 'TERMITE', label: 'Termite Protection', icon: <House size={16} /> },
+  { value: 'TERMITE', label: 'Termite Protection', icon: <House size={16} />, tone: 'gold' },
   { value: 'RODENT', label: 'Rodent Control', icon: <Rat size={16} />, tone: 'green' },
   { value: 'GENERAL', label: 'General Prevention', icon: <Leaf size={16} />, tone: 'green' },
-  { value: 'MONSOON', label: 'Monsoon Care', icon: <CloudRain size={16} /> },
+  { value: 'MONSOON', label: 'Monsoon Care', icon: <CloudRain size={16} />, tone: 'amber' },
 ]
 const blogImage = (c: BlogCategory) => `/images/site/photos/blog/${c.toLowerCase()}.webp`
 const blogFallback = (c: BlogCategory) => `/images/site/blog/${c.toLowerCase()}.svg`

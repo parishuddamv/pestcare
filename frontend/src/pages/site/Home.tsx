@@ -39,10 +39,22 @@ export function SiteHome() {
       <section className="hero-tint">
         <div className="hero-split">
           <div className="hero-copy">
-            <span className="loc-pill"><MapPin size={18} /> Pest Control Services in {city}</span>
-            <TwoTone first="Safe, Smart & Effective Pest Control for Every" second={`${city} Home`} />
-            <p className="lead">Professional, eco-friendly pest control trusted by homes across {city}.
-              Because your home deserves a safe, healthy living environment.</p>
+            <span className="loc-pill"><MapPin size={18} /> Residential &amp; Commercial Pest Control in {city}</span>
+            <TwoTone first="Pest Control for Homes" second="& Commercial Spaces" />
+            <p className="lead">Safe, smart and effective pest control for apartments, villas, offices, restaurants,
+              hospitals and warehouses across {city}.</p>
+            <div className="hero-segments" role="group" aria-label="Choose your property type">
+              <Link to="/residential-pest-control" className="hero-seg">
+                <span className="hero-seg-icon"><House size={22} /></span>
+                <span><b>Residential</b><small>Homes, apartments &amp; villas</small></span>
+                <ArrowRight size={16} className="hero-seg-arrow" />
+              </Link>
+              <Link to="/commercial-pest-control" className="hero-seg hero-seg-navy">
+                <span className="hero-seg-icon"><Building2 size={22} /></span>
+                <span><b>Commercial</b><small>Offices, restaurants, warehouses</small></span>
+                <ArrowRight size={16} className="hero-seg-arrow" />
+              </Link>
+            </div>
             <div className="row wrap">
               <button className="btn btn-primary btn-lg" onClick={() => open()}>Book an Inspection <ArrowRight size={18} /></button>
               <Link to="/book-now" className="btn btn-outline btn-lg"><CalendarDays size={18} /> Schedule a Call</Link>
@@ -57,10 +69,15 @@ export function SiteHome() {
             <Photo src={sitePhoto('hero-home')} fallback="/images/site/hero-home.svg" alt={`Happy family outside their pest-free home in ${city}`}
               width={1280} height={720} priority sizes="(max-width: 900px) 100vw, 50vw"
               icon={<SprayCan size={60} strokeWidth={1.2} />} />
+            <div className="hero-inset">
+              <Photo src={sitePhoto('services/commercial-pest-management')} alt="Technician treating a commercial office"
+                width={640} height={360} sizes="220px" />
+              <span><Building2 size={13} /> Commercial</span>
+            </div>
             <div className="hero-badge">
               <ShieldCheck size={36} className="text-orange" />
               <div>
-                <b>Proudly Serving {city} Homes</b>
+                <b>Serving {city} Homes &amp; Commercial Properties</b>
                 {reviews && reviews.reviewCount > 0
                   ? <small><Stars value={reviews.averageRating} size={13} /> {reviews.averageRating.toFixed(1)} ({reviews.reviewCount.toLocaleString('en-IN')} reviews)</small>
                   : <small>Local technicians across the city</small>}
