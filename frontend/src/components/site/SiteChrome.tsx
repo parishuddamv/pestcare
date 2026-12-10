@@ -3,15 +3,15 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { siteHref } from '../../mode'
 import { SmartLink } from '../SmartLink'
 import {
-  ArrowRight, Bed, Briefcase, Bug, Building, Building2, CalendarCheck, Car, ChevronDown, Droplets, SprayCan, Utensils, ChevronRight, House, Landmark, Mail, MapPin, Menu, MessageCircle, Phone,
+  ArrowRight, Bed, Bug, Building2, CalendarCheck, ChevronDown, Droplets, SprayCan, ChevronRight, House, Landmark, Mail, MapPin, Menu, MessageCircle, Phone,
   Rat, ShieldCheck, Sparkles, User, X,
 } from 'lucide-react'
-import { api } from '../../api'
 import { useAuth } from '../../auth'
 import type { ServiceItem } from '../../types'
-import { useLoad } from '../ui'
+import { useCachedGet } from '../ui'
 import { areaGroups, brandName, serviceAreas, telLink, waLink } from './bits'
 import { useInspection } from './Inspection'
+import { INDUSTRIES } from '../../pages/site/commercialData'
 
 export function Logo({ light, href = '/' }: { light?: boolean; href?: string }) {
   const { config } = useAuth()
@@ -33,31 +33,39 @@ function useOutsideClose(onClose: () => void) {
   return ref
 }
 
+type Drop = 'services' | 'industries' | 'areas'
+
 /** Public website header: marketing navigation and lead CTAs only. No login or account links. */
 export function SiteHeader() {
   const { config } = useAuth()
   const { open } = useInspection()
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
-  const [drop, setDrop] = useState<'services' | 'areas' | null>(null)
-  const { data: services } = useLoad(() => api.get<ServiceItem[]>('/api/catalog/services'))
+  const [drop, setDrop] = useState<Drop | null>(null)
+  const { data: services } = useCachedGet<ServiceItem[]>('/api/catalog/services')
   const navRef = useOutsideClose(() => setDrop(null))
+  const closeTimer = useRef<number>()
 
   useEffect(() => {
     setMenuOpen(false)
     setDrop(null)
   }, [location.pathname, location.hash])
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setDrop(null) }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [])
 
   const canHover = () => window.matchMedia('(hover: hover) and (min-width: 1201px)').matches
-  const toggle = (d: 'services' | 'areas') => (e: React.MouseEvent) => {
+  const toggle = (d: Drop) => (e: React.MouseEvent) => {
     e.stopPropagation()
     // With a mouse, hovering already opened it, so a click keeps it open; on touch/mobile a tap toggles.
     setDrop(canHover() ? d : drop === d ? null : d)
   }
-  // Desktop: open on hover too (touch screens and the mobile menu use tap).
-  const hover = (d: 'services' | 'areas') => ({
-    onMouseEnter: () => { if (canHover()) setDrop(d) },
-    onMouseLeave: () => { if (canHover()) setDrop(null) },
+  // Desktop: open on hover; a short delay before closing lets the pointer travel from the tab to the panel.
+  const hover = (d: Drop) => ({
+    onMouseEnter: () => { if (!canHover()) return; window.clearTimeout(closeTimer.current); setDrop(d) },
+    onMouseLeave: () => { if (!canHover()) return; closeTimer.current = window.setTimeout(() => setDrop(null), 220) },
   })
   // Built-in menu; once the catalogue loads, hide any service that isn't offered and show starting prices.
   const bySlug = new Map((services ?? []).map((s) => [s.slug, s]))
@@ -66,6 +74,7 @@ export function SiteHeader() {
     const s = bySlug.get(slug)
     return s && s.basePrice > 0 ? ` · from ₹${Math.round(s.basePrice).toLocaleString('en-IN')}` : ''
   }
+  const path = location.pathname
 
   return (
     <header className="site-header">
@@ -73,32 +82,37 @@ export function SiteHeader() {
         <Logo />
         <nav className={`site-nav ${menuOpen ? 'site-nav-open' : ''}`} aria-label="Main">
           <NavLink to="/" end>Home</NavLink>
+          <NavLink to="/about">About Us</NavLink>
           <div className="nav-drop nav-drop-wide" {...hover('services')}>
-            <button type="button" className={location.pathname.startsWith('/services') ? 'active' : ''}
-              aria-expanded={drop === 'services'} onClick={toggle('services')}>Services <ChevronDown size={16} /></button>
+            <button type="button" className={/^\/(services|residential-pest-control|amc-plans)/.test(path) ? 'active' : ''}
+              aria-expanded={drop === 'services'} aria-haspopup="true" onClick={toggle('services')}>Services <ChevronDown size={16} /></button>
             {drop === 'services' && (
               <div className="nav-drop-panel mega-panel">
                 <div className="mega-col">
-                  <span className="drop-title">Got a pest problem?</span>
+                  <span className="drop-title">Our services</span>
+                  <Link to="/commercial-pest-control" className="mega-feature mega-feature-navy">
+                    <span className="mega-feature-icon"><Building2 size={22} /></span>
+                    <span><b>Commercial Pest Control</b><small>Offices, restaurants, hospitals, warehouses &amp; more</small></span>
+                    <ArrowRight size={16} className="mega-feature-arrow" />
+                  </Link>
+                  <Link to="/residential-pest-control" className="mega-feature">
+                    <span className="mega-feature-icon"><House size={22} /></span>
+                    <span><b>Residential Pest Control</b><small>Homes, apartments &amp; villas</small></span>
+                    <ArrowRight size={16} className="mega-feature-arrow" />
+                  </Link>
+                  <Link to="/amc-plans" className="mega-item">
+                    <span className="mega-icon mega-icon-orange"><CalendarCheck size={18} /></span>
+                    <span><b>Annual contracts (AMC)</b><small>Scheduled visits for homes, societies &amp; commercial</small></span>
+                  </Link>
+                </div>
+                <div className="mega-col">
+                  <span className="drop-title">Pest control by pest</span>
                   {visible(BY_PEST).map((m) => (
                     <Link key={m.slug} to={`/services/${m.slug}`} className="mega-item">
                       <span className="mega-icon">{m.icon}</span>
                       <span><b>{m.title}</b><small>{m.text}{fromPrice(m.slug)}</small></span>
                     </Link>
                   ))}
-                </div>
-                <div className="mega-col">
-                  <span className="drop-title">Pest control for your place</span>
-                  {visible(BY_PLACE).map((m) => (
-                    <Link key={m.slug} to={`/services/${m.slug}`} className="mega-item">
-                      <span className="mega-icon">{m.icon}</span>
-                      <span><b>{m.title}</b><small>{m.text}</small></span>
-                    </Link>
-                  ))}
-                  <Link to="/amc-plans" className="mega-item">
-                    <span className="mega-icon mega-icon-orange"><CalendarCheck size={18} /></span>
-                    <span><b>Annual contracts (AMC)</b><small>Scheduled visits for businesses &amp; societies</small></span>
-                  </Link>
                 </div>
                 <div className="mega-help">
                   <b>Not sure which treatment you need?</b>
@@ -111,10 +125,28 @@ export function SiteHeader() {
               </div>
             )}
           </div>
-          <NavLink to="/about">About Us</NavLink>
+          <div className="nav-drop nav-drop-wide" {...hover('industries')}>
+            <button type="button" className={path.startsWith('/commercial-pest-control') ? 'active' : ''}
+              aria-expanded={drop === 'industries'} aria-haspopup="true" onClick={toggle('industries')}>Industries We Serve <ChevronDown size={16} /></button>
+            {drop === 'industries' && (
+              <div className="nav-drop-panel industries-panel">
+                <p className="areas-lead"><Building2 size={16} className="text-green" /> Commercial pest control programmes tailored to your industry.</p>
+                {INDUSTRIES.map((i) => (
+                  <Link key={i.id} to={`/commercial-pest-control#${i.id}`} className="mega-item">
+                    <span className="mega-icon">{i.icon}</span>
+                    <span><b>{i.short}</b></span>
+                  </Link>
+                ))}
+                <div className="areas-foot">
+                  <Link to="/commercial-pest-control">Explore Commercial Pest Control <ArrowRight size={14} /></Link>
+                  <Link to="/commercial-pest-control#enquiry">Request a free site survey <ArrowRight size={14} /></Link>
+                </div>
+              </div>
+            )}
+          </div>
           <div className="nav-drop nav-drop-wide" {...hover('areas')}>
             <button type="button" className={location.hash === '#areas' ? 'active' : ''}
-              aria-expanded={drop === 'areas'} onClick={toggle('areas')}>Areas We Serve <ChevronDown size={16} /></button>
+              aria-expanded={drop === 'areas'} aria-haspopup="true" onClick={toggle('areas')}>Areas We Serve <ChevronDown size={16} /></button>
             {drop === 'areas' && (
               <div className="nav-drop-panel areas-panel">
                 <p className="areas-lead"><MapPin size={16} className="text-orange" /> We serve all of {config?.region ?? 'Bengaluru'}. Pick your area to book a free inspection.</p>
@@ -134,7 +166,6 @@ export function SiteHeader() {
               </div>
             )}
           </div>
-          <NavLink to="/amc-plans">AMC Plans</NavLink>
           <NavLink to="/tips">Pest Tips</NavLink>
           <NavLink to="/contact">Contact Us</NavLink>
           <div className="nav-mobile-extra">
@@ -153,25 +184,20 @@ export function SiteHeader() {
           </button>
         </div>
       </div>
+      {/* Dims the page under an open menu so the menu stays readable; click to close. */}
+      {drop && <div className="nav-scrim" aria-hidden onClick={() => setDrop(null)} />}
     </header>
   )
 }
 
 interface MenuItem { slug: string; title: string; text: string; icon: React.ReactNode }
 const BY_PEST: MenuItem[] = [
-  { slug: 'cockroach-control', title: 'Cockroaches', text: 'Odourless gel, kitchen-safe', icon: <Bug size={18} /> },
-  { slug: 'termite-treatment', title: 'Termites', text: 'Drill-fill-seal, long warranty', icon: <House size={18} /> },
-  { slug: 'bed-bug-treatment', title: 'Bed bugs', text: 'Two-visit treatment', icon: <Bed size={18} /> },
-  { slug: 'mosquito-control', title: 'Mosquitoes', text: 'Indoor spray & outdoor fogging', icon: <Droplets size={18} /> },
-  { slug: 'rodent-control', title: 'Rats & mice', text: 'Bait stations & proofing', icon: <Rat size={18} /> },
-  { slug: 'general-pest-control', title: 'General pests', text: 'Ants, spiders, silverfish & more', icon: <SprayCan size={18} /> },
-]
-const BY_PLACE: MenuItem[] = [
-  { slug: 'apartment-society-pest-control', title: 'Apartments & societies', text: 'Flats, villas and common areas', icon: <Building size={18} /> },
-  { slug: 'commercial-pest-management', title: 'Offices & shops', text: 'After-hours, no disruption', icon: <Briefcase size={18} /> },
-  { slug: 'restaurant-pest-management', title: 'Restaurants & kitchens', text: 'FSSAI audit-ready records', icon: <Utensils size={18} /> },
-  { slug: 'disinfection-sanitisation', title: 'Disinfection', text: 'Homes, offices, hospitals', icon: <Sparkles size={18} /> },
-  { slug: 'vehicle-pest-control', title: 'Cars & vehicles', text: 'Cockroach & rodent treatment', icon: <Car size={18} /> },
+  { slug: 'termite-treatment', title: 'Termite Control', text: 'Drill-fill-seal, long warranty', icon: <House size={18} /> },
+  { slug: 'rodent-control', title: 'Rodent Control', text: 'Bait stations & proofing', icon: <Rat size={18} /> },
+  { slug: 'cockroach-control', title: 'Cockroach Control', text: 'Odourless gel, kitchen-safe', icon: <Bug size={18} /> },
+  { slug: 'mosquito-control', title: 'Mosquito Control', text: 'Indoor spray & outdoor fogging', icon: <Droplets size={18} /> },
+  { slug: 'bed-bug-treatment', title: 'Bed Bug Treatment', text: 'Two-visit treatment', icon: <Bed size={18} /> },
+  { slug: 'general-pest-control', title: 'General Pest Control', text: 'Ants, spiders, silverfish & more', icon: <SprayCan size={18} /> },
 ]
 
 const FOOTER_ICONS: Record<string, React.ReactNode> = {
@@ -181,7 +207,7 @@ const FOOTER_ICONS: Record<string, React.ReactNode> = {
 
 export function SiteFooter() {
   const { config } = useAuth()
-  const { data: services } = useLoad(() => api.get<ServiceItem[]>('/api/catalog/services'))
+  const { data: services } = useCachedGet<ServiceItem[]>('/api/catalog/services')
   const year = new Date().getFullYear()
   const social = config?.social ?? {}
   const list = (services ?? []).slice(0, 8)
@@ -194,10 +220,12 @@ export function SiteFooter() {
           <p className="footer-tagline">Protecting Homes. Healthy Lives.</p>
           <span className="underline-bar" />
           <p className="footer-about">{brandName(config)} provides safe, effective and eco-friendly pest management for homes and
-            businesses across {config?.region}.</p>
+            commercial properties across {config?.region}.</p>
         </div>
         <div className="footer-col">
           <h4>Services</h4>
+          <Link to="/commercial-pest-control" className="footer-strong"><Building2 size={17} /> Commercial Pest Control</Link>
+          <Link to="/residential-pest-control" className="footer-strong"><House size={17} /> Residential Pest Control</Link>
           {list.map((s) => (
             <Link key={s.id} to={`/services/${s.slug}`}>
               {s.category === 'COMMERCIAL' ? <Building2 size={17} /> : FOOTER_ICONS[s.pestType] ?? <ShieldCheck size={17} />} {s.name}

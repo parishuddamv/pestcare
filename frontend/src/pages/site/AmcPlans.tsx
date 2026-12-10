@@ -8,7 +8,7 @@ import { useAuth } from '../../auth'
 import { SmartLink, go } from '../../components/SmartLink'
 import { IconCircle, telLink } from '../../components/site/bits'
 import { useInspection } from '../../components/site/Inspection'
-import { useLoad } from '../../components/ui'
+import { useCachedGet } from '../../components/ui'
 import { appHref } from '../../mode'
 import type { Quote, ServiceItem } from '../../types'
 import { formatINR } from '../../utils'
@@ -43,7 +43,7 @@ export function SiteAmcPlans() {
   const { config } = useAuth()
   const { open } = useInspection()
   const navigate = useNavigate()
-  const { data: services } = useLoad(() => api.get<ServiceItem[]>('/api/catalog/services'))
+  const { data: services } = useCachedGet<ServiceItem[]>('/api/catalog/services')
   const [chosen, setChosen] = useState<Plan | null>(null)
   const [from, setFrom] = useState<Record<string, number>>({})
   const formRef = useRef<HTMLDivElement>(null)

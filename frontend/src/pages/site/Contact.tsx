@@ -134,7 +134,7 @@ export function SiteContact() {
         <span><ShieldCheck size={22} /> 100% Safe &amp; Eco-Friendly Solutions</span>
         <span><User size={22} /> Trained &amp; Certified Technicians</span>
         <span><Clock size={22} /> Quick Response Time</span>
-        <span>Serving homes &amp; businesses across {region}.</span>
+        <span>Serving homes &amp; commercial properties across {region}.</span>
       </div>
     </div>
   )

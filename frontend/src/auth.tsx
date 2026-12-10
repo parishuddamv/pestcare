@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
-import { api, getToken, setToken, setUnauthorizedHandler } from './api'
+import { api, cachedGet, getToken, setToken, setUnauthorizedHandler } from './api'
 import type { AppConfig, User } from './types'
 
 interface AuthState {
@@ -30,7 +30,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setUnauthorizedHandler(signOut)
-    api.get<AppConfig>('/api/config').then(setConfig).catch(() => setConfig(null))
+    cachedGet<AppConfig>('/api/config').then(setConfig).catch(() => setConfig(null))
     if (getToken()) {
       api.get<User>('/api/auth/me')
         .then(setUser)

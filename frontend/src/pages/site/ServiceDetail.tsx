@@ -7,10 +7,10 @@ import {
 } from 'lucide-react'
 import { api } from '../../api'
 import { useAuth } from '../../auth'
-import { Eyebrow, IconCircle, PestIcon, Photo, SERVICE_FALLBACK, serviceImage, Stars, TwoTone } from '../../components/site/bits'
+import { Eyebrow, IconCircle, PestIcon, Photo, SERVICE_FALLBACK, serviceImage, Stars, TwoTone, SkeletonPage } from '../../components/site/bits'
 import { useInspection } from '../../components/site/Inspection'
 import { RatingSummary, ReviewCards, TrustedLine, useReviews } from '../../components/site/Reviews'
-import { ErrorText, Loading, useLoad } from '../../components/ui'
+import { ErrorText, useCachedGet } from '../../components/ui'
 import type { Quote, ServiceItem } from '../../types'
 import { formatINR } from '../../utils'
 import { ProcessSteps, pairs } from './Home'
@@ -41,11 +41,11 @@ export function SiteServiceDetail() {
   const { slug } = useParams()
   const { open } = useInspection()
   const { config } = useAuth()
-  const { data: s, loading, error } = useLoad(() => api.get<ServiceItem>(`/api/catalog/services/slug/${slug}`), [slug])
+  const { data: s, loading, error } = useCachedGet<ServiceItem>(`/api/catalog/services/slug/${slug}`)
   const { data: reviews } = useReviews(s?.id)
   const { data: allReviews } = useReviews()
 
-  if (loading) return <Loading />
+  if (loading) return <SkeletonPage />
   if (error || !s) {
     return (
       <div className="site-section center stack">
@@ -73,7 +73,7 @@ export function SiteServiceDetail() {
         <div className="hero-dark-inner">
           <div className="hero-copy">
             <Eyebrow>Safe • Effective • Long Lasting</Eyebrow>
-            <TwoTone first={`Professional ${accentWord}`} second={`${lastWord} for ${commercial ? 'Businesses' : 'Homes'} in ${config?.region ?? 'Bengaluru'}`} />
+            <TwoTone first={`Professional ${accentWord}`} second={`${lastWord} for ${commercial ? 'Commercial Properties' : 'Homes'} in ${config?.region ?? 'Bengaluru'}`} />
             <p className="lead">{s.tagline ?? s.description}</p>
             <div className="hero-ticks">
               <span><IconCircle size="sm" solid><PawPrint size={14} /></IconCircle> Safe for Family &amp; Pets</span>

@@ -1,36 +1,59 @@
-import type { ReactNode } from 'react'
+import { lazy, type ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider, isOffice, useAuth } from './auth'
 import { Contained, Layout } from './components/Layout'
 import { InspectionProvider } from './components/site/Inspection'
 import { Loading } from './components/ui'
-import { AdminBookings } from './pages/admin/Bookings'
-import { AdminBlog, AdminClients, AdminInventory, AdminLiveMap } from './pages/admin/Business'
-import { AdminDashboard, AdminNotifications } from './pages/admin/Dashboard'
-import { AdminEnquiries } from './pages/admin/Enquiries'
-import { AdminExpenses, AdminReports } from './pages/admin/Finance'
-import { AdminAmc, AdminCustomers, AdminInvoices, AdminServices, AdminTechnicians } from './pages/admin/Manage'
-import { AdminAttendance, AdminPayouts, AdminStaff } from './pages/admin/Team'
-import { Login, Profile, StaffLogin } from './pages/customer/Account'
-import { ContractDetail, MyContracts } from './pages/customer/Amc'
-import { Book } from './pages/customer/Book'
-import { BookingDetail, MyBookings } from './pages/customer/Bookings'
-import { AmcQuote } from './pages/customer/AmcQuote'
 import { ToApp, ToSite } from './components/SmartLink'
 import { MODE } from './mode'
-import { BusinessPortal } from './pages/customer/Portal'
-import { SiteAbout } from './pages/site/About'
-import { SiteAmcPlans } from './pages/site/AmcPlans'
-import { SiteArticle, SiteBlog } from './pages/site/Blog'
-import { SiteContact } from './pages/site/Contact'
 import { SiteHome } from './pages/site/Home'
-import { SitePrivacy, SiteTerms } from './pages/site/Legal'
-import { SiteQuickBook } from './pages/site/QuickBook'
-import { SiteServiceDetail } from './pages/site/ServiceDetail'
-import { SiteServices } from './pages/site/Services'
-import { MyAttendance } from './pages/staff/MyAttendance'
-import { TechJob, TechJobs } from './pages/tech/Tech'
 import type { Permission, Role } from './types'
+import { getToken } from './api'
+
+// Every page except the home page loads on demand, so the website never downloads staff screens.
+const SiteCommercial = lazy(() => import('./pages/site/Commercial').then((m) => ({ default: m.SiteCommercial })))
+const SiteResidential = lazy(() => import('./pages/site/Residential').then((m) => ({ default: m.SiteResidential })))
+const AdminBookings = lazy(() => import('./pages/admin/Bookings').then((m) => ({ default: m.AdminBookings })))
+const AdminBlog = lazy(() => import('./pages/admin/Business').then((m) => ({ default: m.AdminBlog })))
+const AdminClients = lazy(() => import('./pages/admin/Business').then((m) => ({ default: m.AdminClients })))
+const AdminInventory = lazy(() => import('./pages/admin/Business').then((m) => ({ default: m.AdminInventory })))
+const AdminLiveMap = lazy(() => import('./pages/admin/Business').then((m) => ({ default: m.AdminLiveMap })))
+const AdminDashboard = lazy(() => import('./pages/admin/Dashboard').then((m) => ({ default: m.AdminDashboard })))
+const AdminNotifications = lazy(() => import('./pages/admin/Dashboard').then((m) => ({ default: m.AdminNotifications })))
+const AdminEnquiries = lazy(() => import('./pages/admin/Enquiries').then((m) => ({ default: m.AdminEnquiries })))
+const AdminExpenses = lazy(() => import('./pages/admin/Finance').then((m) => ({ default: m.AdminExpenses })))
+const AdminReports = lazy(() => import('./pages/admin/Finance').then((m) => ({ default: m.AdminReports })))
+const AdminAmc = lazy(() => import('./pages/admin/Manage').then((m) => ({ default: m.AdminAmc })))
+const AdminCustomers = lazy(() => import('./pages/admin/Manage').then((m) => ({ default: m.AdminCustomers })))
+const AdminInvoices = lazy(() => import('./pages/admin/Manage').then((m) => ({ default: m.AdminInvoices })))
+const AdminServices = lazy(() => import('./pages/admin/Manage').then((m) => ({ default: m.AdminServices })))
+const AdminTechnicians = lazy(() => import('./pages/admin/Manage').then((m) => ({ default: m.AdminTechnicians })))
+const AdminAttendance = lazy(() => import('./pages/admin/Team').then((m) => ({ default: m.AdminAttendance })))
+const AdminPayouts = lazy(() => import('./pages/admin/Team').then((m) => ({ default: m.AdminPayouts })))
+const AdminStaff = lazy(() => import('./pages/admin/Team').then((m) => ({ default: m.AdminStaff })))
+const Login = lazy(() => import('./pages/customer/Account').then((m) => ({ default: m.Login })))
+const Profile = lazy(() => import('./pages/customer/Account').then((m) => ({ default: m.Profile })))
+const StaffLogin = lazy(() => import('./pages/customer/Account').then((m) => ({ default: m.StaffLogin })))
+const ContractDetail = lazy(() => import('./pages/customer/Amc').then((m) => ({ default: m.ContractDetail })))
+const MyContracts = lazy(() => import('./pages/customer/Amc').then((m) => ({ default: m.MyContracts })))
+const Book = lazy(() => import('./pages/customer/Book').then((m) => ({ default: m.Book })))
+const BookingDetail = lazy(() => import('./pages/customer/Bookings').then((m) => ({ default: m.BookingDetail })))
+const MyBookings = lazy(() => import('./pages/customer/Bookings').then((m) => ({ default: m.MyBookings })))
+const AmcQuote = lazy(() => import('./pages/customer/AmcQuote').then((m) => ({ default: m.AmcQuote })))
+const BusinessPortal = lazy(() => import('./pages/customer/Portal').then((m) => ({ default: m.BusinessPortal })))
+const SiteAbout = lazy(() => import('./pages/site/About').then((m) => ({ default: m.SiteAbout })))
+const SiteAmcPlans = lazy(() => import('./pages/site/AmcPlans').then((m) => ({ default: m.SiteAmcPlans })))
+const SiteArticle = lazy(() => import('./pages/site/Blog').then((m) => ({ default: m.SiteArticle })))
+const SiteBlog = lazy(() => import('./pages/site/Blog').then((m) => ({ default: m.SiteBlog })))
+const SiteContact = lazy(() => import('./pages/site/Contact').then((m) => ({ default: m.SiteContact })))
+const SitePrivacy = lazy(() => import('./pages/site/Legal').then((m) => ({ default: m.SitePrivacy })))
+const SiteTerms = lazy(() => import('./pages/site/Legal').then((m) => ({ default: m.SiteTerms })))
+const SiteQuickBook = lazy(() => import('./pages/site/QuickBook').then((m) => ({ default: m.SiteQuickBook })))
+const SiteServiceDetail = lazy(() => import('./pages/site/ServiceDetail').then((m) => ({ default: m.SiteServiceDetail })))
+const SiteServices = lazy(() => import('./pages/site/Services').then((m) => ({ default: m.SiteServices })))
+const MyAttendance = lazy(() => import('./pages/staff/MyAttendance').then((m) => ({ default: m.MyAttendance })))
+const TechJob = lazy(() => import('./pages/tech/Tech').then((m) => ({ default: m.TechJob })))
+const TechJobs = lazy(() => import('./pages/tech/Tech').then((m) => ({ default: m.TechJobs })))
 
 function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
   const { user, loading } = useAuth()
@@ -53,6 +76,8 @@ function RequirePerm({ perm, children }: { perm: Permission | Permission[]; chil
 
 function HomeRoute() {
   const { user, loading } = useAuth()
+  // No saved login: nobody to redirect, so show the website straight away (no spinner, no layout jump).
+  if (loading && MODE !== 'app' && !getToken()) return <SiteHome />
   if (loading) return <Loading />
   if (user && isOffice(user.role)) return <Navigate to={user.permissions.includes('DASHBOARD') ? '/admin' : '/me'} replace />
   if (user?.role === 'TECHNICIAN') return <Navigate to="/tech" replace />
@@ -68,7 +93,9 @@ const siteRoutes = (el: (page: ReactNode) => ReactNode) => [
   <Route key="contact" path="/contact" element={el(<SiteContact />)} />,
   <Route key="book-now" path="/book-now" element={el(<SiteQuickBook />)} />,
   <Route key="amc-plans" path="/amc-plans" element={el(<SiteAmcPlans />)} />,
-  <Route key="business" path="/business" element={el(<Navigate to="/amc-plans" replace />)} />,
+  <Route key="business" path="/business" element={el(<Navigate to="/commercial-pest-control" replace />)} />,
+  <Route key="commercial" path="/commercial-pest-control" element={el(<SiteCommercial />)} />,
+  <Route key="residential" path="/residential-pest-control" element={el(<SiteResidential />)} />,
   <Route key="tips" path="/tips" element={el(<SiteBlog />)} />,
   <Route key="tip" path="/tips/:slug" element={el(<SiteArticle />)} />,
   <Route key="privacy" path="/privacy" element={el(<SitePrivacy />)} />,

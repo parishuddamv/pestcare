@@ -1,10 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Bug, CalendarDays, Clock, CloudRain, Droplets, House, LayoutGrid, Leaf, Rat, ShieldCheck } from 'lucide-react'
-import { api } from '../../api'
-import { Photo } from '../../components/site/bits'
+import { Photo, SkeletonCards, SkeletonPage } from '../../components/site/bits'
 import { useInspection } from '../../components/site/Inspection'
-import { ErrorText, Loading, useLoad } from '../../components/ui'
+import { ErrorText, useCachedGet } from '../../components/ui'
 import type { BlogCategory, BlogPost, BlogSummary } from '../../types'
 import { formatDate } from '../../utils'
 
@@ -24,7 +23,7 @@ export function SiteBlog() {
   const { open } = useInspection()
   const [category, setCategory] = useState<BlogCategory | ''>('')
   const [sort, setSort] = useState<'newest' | 'oldest'>('newest')
-  const { data, loading } = useLoad(() => api.get<BlogSummary[]>(`/api/blog?sort=${sort}${category ? `&category=${category}` : ''}`), [category, sort])
+  const { data, loading } = useCachedGet<BlogSummary[]>(`/api/blog?sort=${sort}${category ? `&category=${category}` : ''}`)
 
   return (
     <div className="site-page">
@@ -53,7 +52,7 @@ export function SiteBlog() {
       </section>
 
       <section className="site-section" style={{ paddingTop: 0 }}>
-        {loading ? <Loading /> : data?.length === 0 ? <p className="muted">No tips in this category yet.</p> : <BlogCards posts={data ?? []} />}
+        {loading ? <SkeletonCards count={4} className="blog-grid" /> : data?.length === 0 ? <p className="muted">No tips in this category yet.</p> : <BlogCards posts={data ?? []} />}
       </section>
 
       <section className="site-section">
@@ -97,8 +96,8 @@ export function BlogCards({ posts }: { posts: BlogSummary[] }) {
 export function SiteArticle() {
   const { slug } = useParams()
   const { open } = useInspection()
-  const { data: p, loading, error } = useLoad(() => api.get<BlogPost>(`/api/blog/${slug}`), [slug])
-  if (loading) return <Loading />
+  const { data: p, loading, error } = useCachedGet<BlogPost>(`/api/blog/${slug}`)
+  if (loading) return <SkeletonPage />
   if (error || !p) return <div className="site-section"><ErrorText error={error ?? 'Article not found'} /></div>
   const c = catInfo(p.category)
   return (

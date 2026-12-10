@@ -40,6 +40,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     payload = JSON.stringify(body)
   }
   const res = await fetch(BASE + path, { method, headers, body: payload })
+  if (method !== 'GET') clearCache() // any change may affect cached public data
   if (res.status === 401 && token) onUnauthorized?.()
   if (!res.ok) {
     let message = `Request failed (${res.status})`
@@ -80,4 +81,35 @@ export async function downloadFile(path: string, filename: string) {
   a.click()
   a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 10_000)
+}
+
+/* ---- Cached public reads -------------------------------------------------
+ * Catalogue, blog, reviews and config change rarely. Each URL is fetched once,
+ * concurrent callers share the same request, and results are reused for a few
+ * minutes, so pages and header/footer don't refetch the same data. */
+interface CacheEntry { at: number; promise: Promise<unknown>; value?: unknown; done: boolean }
+const cache = new Map<string, CacheEntry>()
+const CACHE_TTL = 5 * 60_000
+
+export function cachedGet<T>(path: string, ttl = CACHE_TTL): Promise<T> {
+  const hit = cache.get(path)
+  if (hit && (!hit.done || Date.now() - hit.at < ttl)) return hit.promise as Promise<T>
+  const entry: CacheEntry = { at: Date.now(), done: false, promise: Promise.resolve() }
+  entry.promise = request<T>('GET', path).then(
+    (v) => { entry.value = v; entry.done = true; entry.at = Date.now(); return v },
+    (e) => { cache.delete(path); throw e },
+  )
+  cache.set(path, entry)
+  return entry.promise as Promise<T>
+}
+
+/** Value already in the cache (fresh), for rendering instantly without a loading state. */
+export function peekCache<T>(path: string): T | undefined {
+  const hit = cache.get(path)
+  return hit?.done && Date.now() - hit.at < CACHE_TTL ? (hit.value as T) : undefined
+}
+
+/** Drop cached reads (e.g. after an admin edits the catalogue). */
+export function clearCache(prefix = '') {
+  for (const k of cache.keys()) if (k.startsWith(prefix)) cache.delete(k)
 }

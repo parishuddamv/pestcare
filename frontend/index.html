@@ -5,10 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#183153" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" />
-    <title>PestCare | Pest control in Bengaluru for homes and businesses</title>
+    <title>PestCare | Residential &amp; Commercial Pest Control in Bengaluru</title>
     <!-- canonical -->
     <!-- og:start -->
     <meta property="og:type" content="website" />
@@ -18,7 +15,17 @@
     <meta property="og:url" content="%OG_URL%" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- og:end -->
-    <link rel="preload" as="image" href="/images/site/photos/hero-home.webp" imagesrcset="/images/site/photos/hero-home-640.webp 640w, /images/site/photos/hero-home.webp 1280w" imagesizes="(max-width: 900px) 100vw, 50vw" />
+    <!-- hero-preload:start -->
+    <script>
+      // Home page only: start downloading the hero photo before the app loads (AVIF where supported).
+      if (location.pathname === '/') {
+        var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.fetchPriority = 'high';
+        l.type = 'image/avif'; l.imageSrcset = '/images/site/photos/hero-home-640.avif 640w, /images/site/photos/hero-home.avif 1280w';
+        l.imageSizes = '(max-width: 900px) 100vw, 50vw'; l.href = '/images/site/photos/hero-home.avif';
+        document.head.appendChild(l);
+      }
+    </script>
+    <!-- hero-preload:end -->
     <meta name="description" content="Safe, eco-friendly pest control in Bengaluru: cockroach, termite, mosquito, rodent and bed bug treatment for homes, apartments and offices. Book an inspection online." />
   </head>
   <body>

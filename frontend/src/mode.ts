@@ -25,6 +25,7 @@ export const isAbsolute = (href: string) => /^https?:\/\//i.test(href)
 
 /** Public marketing pages. Everything else belongs to the app portal. */
 const SITE_PATHS = [/^\/$/, /^\/services(\/[^/]+)?\/?$/, /^\/about\/?$/, /^\/contact\/?$/, /^\/book-now\/?$/,
-  /^\/amc-plans\/?$/, /^\/tips(\/[^/]+)?\/?$/, /^\/privacy\/?$/, /^\/terms\/?$/, /^\/business\/?$/]
+  /^\/amc-plans\/?$/, /^\/tips(\/[^/]+)?\/?$/, /^\/privacy\/?$/, /^\/terms\/?$/, /^\/business\/?$/,
+  /^\/commercial-pest-control\/?$/, /^\/residential-pest-control\/?$/]
 
 export const isSitePath = (pathname: string) => SITE_PATHS.some((r) => r.test(pathname))

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   BarChart3, BookOpen, Boxes, Briefcase, CalendarCheck, CalendarDays, ClipboardList, FileText, Inbox, LayoutDashboard,
@@ -9,6 +9,8 @@ import type { Permission } from '../types'
 import { MODE, isSitePath } from '../mode'
 import { AppFooter, AppHeader, MobileActionBar, SiteFooter, SiteHeader } from './site/SiteChrome'
 import { useReveal } from './site/useReveal'
+import { SkeletonPage } from './site/bits'
+import { Loading } from './ui'
 
 /** Scrolls to #anchors (e.g. /#process) after navigation, otherwise to the top of the new page. */
 function ScrollManager() {
@@ -35,7 +37,7 @@ export function Layout() {
     chrome = (
       <div className="app site">
         <SiteHeader />
-        <main className="site-main"><Outlet /></main>
+        <main className="site-main"><Suspense fallback={<SkeletonPage />}><Outlet /></Suspense></main>
         <SiteFooter />
         <MobileActionBar />
       </div>
@@ -47,7 +49,7 @@ export function Layout() {
     chrome = (
       <div className="app site app-portal">
         <AppHeader />
-        <main className="site-main"><Outlet /></main>
+        <main className="site-main"><Suspense fallback={<SkeletonPage />}><Outlet /></Suspense></main>
         <AppFooter />
       </div>
     )
@@ -129,7 +131,7 @@ function OfficeLayout() {
           <button className="menu-btn" onClick={() => setOpen(!open)} aria-label="Menu">{open ? <X /> : <Menu />}</button>
           <span className="muted small">Signed in as {user?.name}</span>
         </header>
-        <main className="container"><Outlet /></main>
+        <main className="container"><Suspense fallback={<Loading />}><Outlet /></Suspense></main>
       </div>
     </div>
   )
@@ -148,7 +150,7 @@ function TechLayout() {
           <button className="link nav-logout" onClick={() => { signOut(); navigate('/') }}>Logout</button>
         </nav>
       </header>
-      <main className="container"><Outlet /></main>
+      <main className="container"><Suspense fallback={<Loading />}><Outlet /></Suspense></main>
     </div>
   )
 }

@@ -9,7 +9,7 @@ import react from '@vitejs/plugin-react'
  */
 
 // Public pages for the sitemap. Service and article URLs match the seeded content; add new ones here.
-const SITE_PAGES = ['/', '/services', '/about', '/contact', '/amc-plans', '/tips', '/book-now', '/privacy', '/terms']
+const SITE_PAGES = ['/', '/commercial-pest-control', '/residential-pest-control', '/services', '/about', '/contact', '/amc-plans', '/tips', '/book-now', '/privacy', '/terms']
 const SERVICE_SLUGS = ['cockroach-control', 'termite-treatment', 'bed-bug-treatment', 'mosquito-control', 'rodent-control',
   'general-pest-control', 'apartment-society-pest-control', 'commercial-pest-management', 'restaurant-pest-management',
   'commercial-termite-treatment', 'disinfection-sanitisation', 'vehicle-pest-control']
@@ -25,7 +25,7 @@ function seo(appMode: string, siteUrl: string): Plugin {
           .replace(/<meta name="description"[^>]*>/, '<meta name="robots" content="noindex, nofollow" />')
           .replace(/<title>.*<\/title>/, '<title>PestCare | Customer &amp; Staff Login</title>')
           .replace(/<!-- og:start -->[\s\S]*<!-- og:end -->/, '')
-          .replace(/<link rel="preload" as="image"[^>]*>/, '')
+          .replace(/<!-- hero-preload:start -->[\s\S]*?<!-- hero-preload:end -->/, '')
       }
       const abs = (p: string) => (siteUrl ? siteUrl + p : p)
       return html

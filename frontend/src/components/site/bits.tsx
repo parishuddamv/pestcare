@@ -37,12 +37,16 @@ export const serviceImage = (slug: string, override?: string) =>
   override || (SERVICE_PHOTOS.has(slug) ? sitePhoto(`services/${slug}`) : `/images/site/services/${slug}.svg`)
 export const SERVICE_FALLBACK = '/images/site/services/general-pest-control.svg'
 
-/** Responsive srcset for our own photos (name.webp → name-640.webp + name.webp). */
-const srcSetFor = (src: string) =>
-  /^\/images\/site\/photos\/.+\.webp$/.test(src) ? `${src.replace(/\.webp$/, '-640.webp')} 640w, ${src} 1280w` : undefined
+/** Our own photos come as name.webp/.avif (1280px) plus name-640.webp/.avif. */
+const OWN_PHOTO = /^\/images\/site\/photos\/.+\.webp$/
+const srcSetFor = (src: string, ext: 'webp' | 'avif') => {
+  const base = src.replace(/\.webp$/, '')
+  return `${base}-640.${ext} 640w, ${base}.${ext} 1280w`
+}
 
 /**
  * Image slot. Tries `src`, then `fallback`, then shows a branded placeholder, so the layout never breaks.
+ * Our own photos are served as AVIF (smallest) with WebP fallback, in two widths picked by `sizes`.
  * width/height reserve space (no layout shift); `priority` is for the one above-the-fold hero image.
  */
 export function Photo({ src, fallback, alt, className, icon, width = 640, height = 360, priority, sizes }: {
@@ -63,11 +67,54 @@ export function Photo({ src, fallback, alt, className, icon, width = 640, height
       </div>
     )
   }
-  return (
-    <img src={current} srcSet={srcSetFor(current)} sizes={srcSetFor(current) ? (sizes ?? '(max-width: 680px) 100vw, 400px') : undefined}
+  const own = OWN_PHOTO.test(current)
+  const sz = sizes ?? '(max-width: 680px) 100vw, 400px'
+  const img = (
+    <img src={current} srcSet={own ? srcSetFor(current, 'webp') : undefined} sizes={own ? sz : undefined}
       alt={alt} className={className} width={width} height={height} decoding="async"
       loading={priority ? 'eager' : 'lazy'} {...(priority ? { fetchpriority: 'high' } : {})}
       onError={() => (fallback && current !== fallback ? setCurrent(fallback) : setFailed(true))} />
+  )
+  if (!own) return img
+  return (
+    <picture>
+      <source type="image/avif" srcSet={srcSetFor(current, 'avif')} sizes={sz} />
+      {img}
+    </picture>
+  )
+}
+
+/** Grey shimmering blocks shown while content loads, sized like the real thing (no layout jump). */
+export function SkeletonCards({ count = 4, className = 'skeleton-cards' }: { count?: number; className?: string }) {
+  return (
+    <div className={className} aria-busy="true" aria-label="Loading">
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i} className="skel-card">
+          <div className="skel skel-img" />
+          <div className="skel skel-line w70" />
+          <div className="skel skel-line" />
+          <div className="skel skel-line w40" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function SkeletonPage() {
+  return (
+    <div className="site-section skel-page" aria-busy="true" aria-label="Loading">
+      <div className="skel-hero">
+        <div>
+          <div className="skel skel-line w40" />
+          <div className="skel skel-title" />
+          <div className="skel skel-title w70" />
+          <div className="skel skel-line" />
+          <div className="skel skel-line w70" />
+        </div>
+        <div className="skel skel-photo" />
+      </div>
+      <SkeletonCards count={4} />
+    </div>
   )
 }
 
@@ -153,4 +200,19 @@ export function areaGroups(config: AppConfig | null): { zone: string; areas: str
   const other = areas.filter((a) => !known.has(a.toLowerCase()))
   if (other.length) groups.push({ zone: 'More areas', areas: other })
   return groups.filter((g) => g.areas.length)
+}
+
+/** Sets the browser tab title and meta description for a page (restored when leaving). */
+export function usePageTitle(title: string, description?: string) {
+  useEffect(() => {
+    const prevTitle = document.title
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
+    const prevDesc = meta?.content
+    document.title = title
+    if (meta && description) meta.content = description
+    return () => {
+      document.title = prevTitle
+      if (meta && prevDesc !== undefined) meta.content = prevDesc
+    }
+  }, [title, description])
 }

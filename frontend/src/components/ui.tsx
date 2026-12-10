@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { fetchBlobUrl } from '../api'
+import { cachedGet, fetchBlobUrl, peekCache } from '../api'
 import { pretty, statusTone } from '../utils'
 
 export function Badge({ status }: { status: string }) {
@@ -59,6 +59,30 @@ export function AuthImage({ path, alt, className }: { path: string; alt: string;
 }
 
 /** Small hook for loading data with reload support. */
+/** Like useLoad for a cached public GET: shows cached data instantly and never requests the same URL twice. */
+export function useCachedGet<T>(path: string | null) {
+  const [state, setState] = useState<{ path: string | null; data?: T; error: string | null }>(() => ({
+    path, data: path ? peekCache<T>(path) : undefined, error: null,
+  }))
+  useEffect(() => {
+    if (!path) return
+    let alive = true
+    const cached = peekCache<T>(path)
+    setState({ path, data: cached, error: null })
+    if (cached !== undefined) return
+    cachedGet<T>(path)
+      .then((d) => { if (alive) setState({ path, data: d, error: null }) })
+      .catch((e) => { if (alive) setState({ path, data: undefined, error: e instanceof Error ? e.message : 'Failed to load' }) })
+    return () => { alive = false }
+  }, [path])
+  const current = state.path === path
+  return {
+    data: current ? state.data : undefined,
+    error: current ? state.error : null,
+    loading: !!path && (!current || (state.data === undefined && !state.error)),
+  }
+}
+
 export function useLoad<T>(loader: () => Promise<T>, deps: unknown[] = []) {
   const [data, setData] = useState<T>()
   const [error, setError] = useState<string | null>(null)

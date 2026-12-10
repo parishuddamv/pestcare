@@ -1,11 +1,10 @@
 import { Quote, Star } from 'lucide-react'
-import { api } from '../../api'
 import type { ReviewSummary } from '../../types'
-import { useLoad } from '../ui'
+import { useCachedGet } from '../ui'
 import { Stars } from './bits'
 
 export function useReviews(serviceId?: number) {
-  return useLoad(() => api.get<ReviewSummary>(`/api/catalog/reviews${serviceId ? `?serviceId=${serviceId}` : ''}`), [serviceId])
+  return useCachedGet<ReviewSummary>(`/api/catalog/reviews${serviceId ? `?serviceId=${serviceId}` : ''}`)
 }
 
 /**

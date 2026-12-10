@@ -3,13 +3,13 @@ import {
   ArrowRight, Award, Briefcase, Building, Building2, CalendarDays, CheckCircle2, Headphones, House, Leaf, MapPin,
   ShieldCheck, SprayCan, Wrench,
 } from 'lucide-react'
-import { api } from '../../api'
 import { useAuth } from '../../auth'
 import { IconCircle, PestIcon, Photo, SERVICE_FALLBACK, serviceImage, sitePhoto, Stars, TwoTone, serviceAreas } from '../../components/site/bits'
 import { useInspection } from '../../components/site/Inspection'
 import { RatingSummary, ReviewCards, useReviews } from '../../components/site/Reviews'
 import { BlogCards } from './Blog'
-import { useLoad } from '../../components/ui'
+import { INDUSTRIES } from './commercialData'
+import { useCachedGet } from '../../components/ui'
 import type { BlogSummary, ServiceItem } from '../../types'
 
 export function shortText(s: ServiceItem) {
@@ -31,7 +31,7 @@ export function SiteHome() {
   const { config } = useAuth()
   const { open } = useInspection()
   const { data: reviews } = useReviews()
-  const { data: posts } = useLoad(() => api.get<BlogSummary[]>('/api/blog'))
+  const { data: posts } = useCachedGet<BlogSummary[]>('/api/blog')
   const city = config?.region ?? 'Bengaluru'
 
   return (
@@ -79,6 +79,55 @@ export function SiteHome() {
           <div><ShieldCheck size={30} /> Service Warranty</div>
         </div>
       </div>
+
+      <section className="site-section" id="solutions">
+        <div className="segments">
+          <article className="segment segment-commercial">
+            <div className="segment-media">
+              <Photo src={sitePhoto('services/commercial-pest-management')} alt="Technician treating a commercial office"
+                width={1280} height={720} sizes="(max-width: 1100px) 100vw, 700px" />
+              <span className="segment-tag"><Building2 size={14} /> For commercial properties</span>
+            </div>
+            <div className="segment-body">
+              <span className="segment-kicker">Commercial pest control</span>
+              <h2>Commercial Pest Control Solutions</h2>
+              <p>Professional pest management for offices, restaurants, hotels, hospitals, warehouses and retail spaces.
+                Scheduled programmes, discreet after-hours visits and audit-ready reports that keep your business compliant.</p>
+              <div className="segment-chips">
+                {INDUSTRIES.slice(0, 6).map((i) => (
+                  <Link key={i.id} to={`/commercial-pest-control#${i.id}`}>{i.icon} {i.short}</Link>
+                ))}
+              </div>
+              <div className="row wrap">
+                <Link to="/commercial-pest-control" className="btn btn-primary btn-lg">Explore Commercial Services <ArrowRight size={18} /></Link>
+                <Link to="/commercial-pest-control#enquiry" className="btn btn-ghost-light btn-lg">Free site survey</Link>
+              </div>
+            </div>
+          </article>
+          <article className="segment segment-residential">
+            <div className="segment-media">
+              <Photo src={sitePhoto('services/general-pest-control')} alt="Family relaxing in a pest-free home"
+                width={1280} height={720} sizes="(max-width: 1100px) 100vw, 540px" />
+              <span className="segment-tag"><House size={14} /> For homes</span>
+            </div>
+            <div className="segment-body">
+              <span className="segment-kicker">Residential pest control</span>
+              <h2>Residential Pest Control</h2>
+              <p>Safe, odour-free treatments for apartments, independent houses and villas, by trained technicians with a
+                service warranty.</p>
+              <div className="segment-chips">
+                <Link to="/services/cockroach-control">Cockroaches</Link>
+                <Link to="/services/termite-treatment">Termites</Link>
+                <Link to="/services/bed-bug-treatment">Bed bugs</Link>
+                <Link to="/services/mosquito-control">Mosquitoes</Link>
+              </div>
+              <div className="row wrap">
+                <Link to="/residential-pest-control" className="btn btn-outline btn-lg">Explore Residential Services <ArrowRight size={18} /></Link>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
 
       <section className="site-section">
         <div className="why-local">
@@ -170,7 +219,7 @@ export function SiteHome() {
 
       <div className="areas-band" id="areas-band">
         <div className="areas-band-inner">
-          <span><ShieldCheck size={34} /> Proudly serving homes, offices and businesses across {city}.</span>
+          <span><ShieldCheck size={34} /> Proudly serving homes and commercial properties across {city}.</span>
           {serviceAreas(config).slice(0, 7).map((c) => <span key={c} className="area">{c}</span>)}
           <Link to="/contact#areas" className="area">&amp; more areas</Link>
         </div>

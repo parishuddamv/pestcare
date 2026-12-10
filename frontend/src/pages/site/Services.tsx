@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, Award, Briefcase, Building, Building2, Car, CheckSquare, House, Leaf, Settings, ShieldCheck } from 'lucide-react'
-import { api } from '../../api'
-import { IconCircle, PestIcon, Photo, SERVICE_FALLBACK, serviceImage, TwoTone } from '../../components/site/bits'
-import { Loading, useLoad } from '../../components/ui'
+import { IconCircle, PestIcon, Photo, SERVICE_FALLBACK, serviceImage, TwoTone, SkeletonCards } from '../../components/site/bits'
+import { useCachedGet } from '../../components/ui'
 import type { ServiceItem } from '../../types'
 import { formatINR } from '../../utils'
 import { shortText } from './Home'
@@ -19,7 +18,7 @@ const SPACES = [
 ]
 
 export function SiteServices() {
-  const { data, loading } = useLoad(() => api.get<ServiceItem[]>('/api/catalog/services'))
+  const { data, loading } = useCachedGet<ServiceItem[]>('/api/catalog/services')
   const homes = data?.filter((s) => s.category !== 'COMMERCIAL') ?? []
   const business = data?.filter((s) => s.category === 'COMMERCIAL') ?? []
   const available = new Set(data?.map((s) => s.slug))
@@ -56,14 +55,15 @@ export function SiteServices() {
           <span className="eyebrow-green">By pest</span>
           <h2>Treatments for Homes</h2>
         </div>
-        {loading ? <Loading /> : <ServiceGrid services={homes} />}
+        {loading ? <SkeletonCards count={4} className="photo-cards" /> : <ServiceGrid services={homes} />}
       </section>
 
       {business.length > 0 && (
         <section className="site-section">
           <div className="section-head left">
-            <span className="eyebrow-green">For businesses</span>
+            <span className="eyebrow-green">Commercial Pest Control</span>
             <h2><Building2 size={22} className="text-green" /> Offices, Restaurants, Societies &amp; Warehouses</h2>
+            <p><Link to="/commercial-pest-control" className="learn-more">Explore Commercial Pest Control by industry <ArrowRight size={14} /></Link></p>
           </div>
           <ServiceGrid services={business} />
           <div className="cta-banner" style={{ marginTop: '1.25rem' }}>

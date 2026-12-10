@@ -237,6 +237,21 @@ To change a photo, replace both files keeping the names (16:9, export as WebP at
 **Photo URL** on a service (Admin › Services) or a **Cover image** on an article (Admin › Blog).
 If a photo is missing, the brand illustration in `public/images/site/` (SVG, made by `npm run illustrations`) is shown instead.
 `public/images/og-image.jpg` is the preview shown when the site is shared on WhatsApp or social media.
+Photos are served as AVIF with a WebP fallback; when you replace a photo, also save an `.avif` copy
+(both sizes) or delete the old `.avif` files so the new WebP is used.
+
+### Performance notes
+- Every page except the home page is loaded on demand, so website visitors never download staff screens.
+- Public data (services, blog, reviews, config) is fetched once and cached for 5 minutes in the browser.
+- The heading font is self-hosted (`@fontsource/poppins`) with a size-matched fallback, so text does not jump.
+- nginx and Firebase send long cache headers for `/assets` (1 year) and `/images` (30 days), and gzip text.
+- Glass effects use cheap translucent gradients; real blur is used only on the header and dialogs.
+
+### Commercial and residential pages
+`/commercial-pest-control` (industries, what's included, programme, AMC, site-survey form) and
+`/residential-pest-control`. Industries and commercial services are edited in
+`frontend/src/pages/site/commercialData.tsx`. Survey requests arrive in Admin › Enquiries as
+"Commercial – <industry>".
 
 ### Reviews and claims
 Testimonials and ratings on the website come only from real customer ratings (4★+ with written feedback). Nothing is shown
