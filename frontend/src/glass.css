@@ -1,0 +1,126 @@
+/* =====================================================================
+   Glass & motion layer for the public website and customer portal.
+   Frosted translucent surfaces over soft colour glows, smooth hovers
+   and gentle reveal-on-scroll. Loaded after site.css.
+   ===================================================================== */
+.site {
+  --glass: rgba(255, 255, 255, .58);
+  --glass-strong: rgba(255, 255, 255, .78);
+  --glass-edge: rgba(255, 255, 255, .75);
+  --glass-blur: blur(16px) saturate(1.6);
+  --glass-shadow: 0 1px 1px rgba(24, 49, 83, .03), 0 10px 30px rgba(31, 78, 45, .09), inset 0 1px 0 rgba(255, 255, 255, .85);
+  --glass-shadow-hover: 0 2px 4px rgba(24, 49, 83, .05), 0 22px 44px rgba(31, 78, 45, .15), inset 0 1px 0 rgba(255, 255, 255, .9);
+  --navy-glass: rgba(24, 49, 83, .78);
+  --ease: cubic-bezier(.22, .8, .24, 1);
+  position: relative;
+  isolation: isolate;
+}
+html { scroll-behavior: smooth; }
+
+/* Soft colour glows behind the glass (fixed, so cards blur them as you scroll) */
+.site::before {
+  content: ''; position: fixed; inset: -10vmax; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(38vmax 30vmax at 88% 6%, rgba(122, 201, 92, .30), transparent 70%),
+    radial-gradient(30vmax 26vmax at 6% 34%, rgba(46, 125, 50, .16), transparent 70%),
+    radial-gradient(28vmax 22vmax at 72% 62%, rgba(242, 140, 40, .12), transparent 70%),
+    radial-gradient(34vmax 26vmax at 18% 96%, rgba(24, 49, 83, .10), transparent 70%);
+  filter: blur(10px);
+}
+
+/* ---- Frosted surfaces ---- */
+.why-card, .space-card, .blog-card, .photo-card, .contact-cards, .map-card, .plan, .sign-card,
+.benefit-band, .local-card, .site .card, .nav-drop-panel, .process-step, .city-chip {
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+}
+.process-step { border-radius: 18px; }
+.local-card { background: linear-gradient(160deg, rgba(222, 240, 216, .7), rgba(255, 255, 255, .5)); }
+.plans { background: rgba(255, 255, 255, .35); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-edge); }
+.nav-drop-panel { background: var(--glass-strong); }
+.site-header, .app-header {
+  background: rgba(255, 255, 255, .62);
+  -webkit-backdrop-filter: blur(18px) saturate(1.8);
+  backdrop-filter: blur(18px) saturate(1.8);
+  border-bottom: 1px solid rgba(255, 255, 255, .7);
+  box-shadow: 0 1px 0 rgba(46, 125, 50, .08), 0 6px 24px rgba(31, 78, 45, .06);
+}
+
+/* Navy glass for dark panels */
+.hero-badge, .mega-help, .feature-strip, .trust-band {
+  background: var(--navy-glass);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: 0 12px 32px rgba(16, 32, 56, .22), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+.hero-photo { border: 1px solid rgba(255, 255, 255, .8); }
+
+/* Modal: blurred page behind, frosted dialog */
+.site .modal-backdrop, .modal-backdrop { background: rgba(16, 32, 40, .28); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: fade-in .25s var(--ease, ease); }
+.modal { background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); border: 1px solid rgba(255, 255, 255, .8); box-shadow: 0 30px 80px rgba(16, 32, 56, .25); animation: pop-in .32s var(--ease, ease); }
+
+/* ---- Smooth interactions ---- */
+.site a, .site button, .btn { transition: color .2s var(--ease), background-color .2s var(--ease), border-color .2s var(--ease), box-shadow .25s var(--ease), transform .25s var(--ease), filter .2s var(--ease); }
+.site .btn-primary {
+  background: linear-gradient(135deg, #f7a24a 0%, var(--orange) 55%, #e9791a 100%);
+  box-shadow: 0 6px 18px rgba(242, 140, 40, .32), inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+.site .btn-primary:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.03); box-shadow: 0 10px 26px rgba(242, 140, 40, .42), inset 0 1px 0 rgba(255, 255, 255, .35); }
+.site .btn-primary:active:not(:disabled) { transform: translateY(0); }
+.site .btn-outline, .site .btn-ghost { background: rgba(255, 255, 255, .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.site .btn-outline:hover, .site .btn-ghost:hover { transform: translateY(-2px); background: rgba(255, 255, 255, .85); box-shadow: 0 8px 20px rgba(31, 78, 45, .1); }
+
+.why-card, .space-card, .blog-card, .photo-card, .plan, .sign-card, .process-step, .contact-card, .map-card {
+  transition: transform .35s var(--ease), box-shadow .35s var(--ease), background-color .35s var(--ease);
+}
+.space-card:hover, .blog-card:hover, .photo-card:hover, .plan:hover, .sign-card:hover, .process-step:hover {
+  transform: translateY(-4px); box-shadow: var(--glass-shadow-hover); background: rgba(255, 255, 255, .72);
+}
+/* Photos zoom gently inside their frame */
+.space-card, .blog-card, .photo-card, .hero-photo { overflow: hidden; }
+.space-card img, .blog-card img, .photo-card-img, .hero-photo img { transition: transform .7s var(--ease); }
+.space-card:hover img, .blog-card:hover img, .photo-card:hover .photo-card-img { transform: scale(1.05); }
+.step-img, .sign-img { transition: transform .4s var(--ease); }
+.process-step:hover .step-img, .sign-card:hover .sign-img { transform: translateY(-3px) scale(1.06); }
+.icon-circle { transition: transform .35s var(--ease); }
+.why-card:hover .icon-circle, .photo-card:hover .icon-circle { transform: scale(1.06); }
+
+/* Menus slide in */
+.nav-drop-panel { animation: drop-in .22s var(--ease); }
+.nav-drop-wide > .nav-drop-panel { animation-name: drop-in-centered; }
+.nav-drop > button svg { transition: transform .25s var(--ease); }
+.nav-drop > button[aria-expanded='true'] svg { transform: rotate(180deg); }
+
+/* ---- Reveal on scroll (classes added by useReveal) ---- */
+.rv { opacity: 0; transform: translateY(18px); }
+.rv.rv-in { opacity: 1; transform: none; transition: opacity .7s var(--ease), transform .7s var(--ease); transition-delay: var(--rv-delay, 0ms); }
+
+@keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(12px) scale(.98) } to { opacity: 1; transform: none } }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-6px) } to { opacity: 1; transform: none } }
+@keyframes drop-in-centered { from { opacity: 0; transform: translate(-50%, -6px) } to { opacity: 1; transform: translate(-50%, 0) } }
+
+/* Phones: lighter blur for smooth scrolling; mobile menu panels sit inline */
+@media (max-width: 1200px) {
+  .nav-drop-wide > .nav-drop-panel { animation-name: drop-in; }
+  .nav-drop-panel { background: transparent; box-shadow: none; border: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .site-nav-open { background: rgba(255, 255, 255, .9); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+}
+@media (max-width: 680px) {
+  .site { --glass-blur: blur(8px) saturate(1.4); --glass: rgba(255, 255, 255, .7); }
+  .space-card:hover, .blog-card:hover, .photo-card:hover, .plan:hover, .sign-card:hover, .process-step:hover { transform: none; }
+}
+
+/* Respect reduced-motion and browsers without backdrop blur */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .site *, .modal, .modal-backdrop { animation: none !important; transition: none !important; }
+  .rv { opacity: 1; transform: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site { --glass: rgba(255, 255, 255, .92); --glass-strong: #fff; }
+}

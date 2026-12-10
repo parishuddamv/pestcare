@@ -8,6 +8,7 @@ import { useAuth, useCan } from '../auth'
 import type { Permission } from '../types'
 import { MODE, isSitePath } from '../mode'
 import { AppFooter, AppHeader, MobileActionBar, SiteFooter, SiteHeader } from './site/SiteChrome'
+import { useReveal } from './site/useReveal'
 
 /** Scrolls to #anchors (e.g. /#process) after navigation, otherwise to the top of the new page. */
 function ScrollManager() {
@@ -17,7 +18,7 @@ function ScrollManager() {
       const t = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150)
       return () => clearTimeout(t)
     }
-    window.scrollTo(0, 0)
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }) // no smooth scroll on page change
   }, [pathname, hash])
   return null
 }
@@ -27,6 +28,7 @@ export function Layout() {
   const { pathname } = useLocation()
   const staff = user && user.role !== 'CUSTOMER'
   const publicPage = MODE !== 'app' && isSitePath(pathname)
+  useReveal(publicPage ? '.site .site-main' : '', pathname)
   let chrome
   if (publicPage) {
     // Public website: marketing header/footer, never login links
