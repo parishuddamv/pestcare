@@ -355,3 +355,22 @@ picture { display: contents; }
   .hero-segments { grid-template-columns: 1fr; }
   .hero-inset { width: 40%; top: .6rem; right: .6rem; }
 }
+
+/* ===== PREVIEW: Soft Coral instead of orange on the home page ===== */
+.theme-coral {
+  --orange: #FF6B6B;
+  --amber: #FF8A80;
+  --amber-soft: #ffeded;
+}
+.theme-coral .btn-primary, .theme-coral .site-header .btn-primary {
+  background: linear-gradient(135deg, #FF8A80 0%, #FF6B6B 55%, #F25858 100%);
+  box-shadow: 0 6px 18px rgba(255, 107, 107, .34), inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+.theme-coral .btn-primary:hover:not(:disabled) { box-shadow: 0 10px 26px rgba(255, 107, 107, .45), inset 0 1px 0 rgba(255, 255, 255, .35); }
+.theme-coral .phone-pill { background: linear-gradient(135deg, #FF8A80, #FF6B6B); box-shadow: 0 6px 16px rgba(255, 107, 107, .3); }
+.theme-coral .icon-circle:not(.icon-circle-solid) { background: #ffeded; color: #F25858; border-color: #ffc9c9; }
+.theme-coral .mega-icon-orange { background: #ffeded; color: #F25858; }
+.theme-coral .text-orange { color: #FF6B6B; }
+.theme-coral .underline-bar { background: linear-gradient(90deg, #FF6B6B, #FF8A80); }
+.theme-coral .site-footer h4 { color: #FF8A80; }
+.theme-coral .site-footer h4::after { background: linear-gradient(90deg, var(--gold), #FF6B6B); }

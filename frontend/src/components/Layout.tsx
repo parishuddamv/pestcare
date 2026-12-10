@@ -35,7 +35,7 @@ export function Layout() {
   if (publicPage) {
     // Public website: marketing header/footer, never login links
     chrome = (
-      <div className="app site">
+      <div className={`app site ${pathname === '/' ? 'theme-coral' : ''}`}>
         <SiteHeader />
         <main className="site-main"><Suspense fallback={<SkeletonPage />}><Outlet /></Suspense></main>
         <SiteFooter />
