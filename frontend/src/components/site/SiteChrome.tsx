@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { siteHref } from '../../mode'
+import { SmartLink } from '../SmartLink'
 import {
   ArrowRight, Bed, Bug, Building2, ChevronDown, ChevronRight, House, Landmark, Mail, MapPin, Menu, MessageCircle, Phone,
   Rat, ShieldCheck, Sparkles, User, X,
@@ -11,13 +13,13 @@ import { useLoad } from '../ui'
 import { brandName, telLink, waLink } from './bits'
 import { useInspection } from './Inspection'
 
-export function Logo({ light }: { light?: boolean }) {
+export function Logo({ light, href = '/' }: { light?: boolean; href?: string }) {
   const { config } = useAuth()
   return (
-    <Link to="/" className={`logo ${light ? 'logo-light' : ''}`} aria-label="Home">
-      <span className="logo-mark"><ShieldCheck size={38} strokeWidth={1.5} /><Bug size={15} className="logo-bug" /></span>
+    <SmartLink to={href} className={`logo ${light ? 'logo-light' : ''}`}>
+      <span className="logo-mark" aria-hidden><ShieldCheck size={38} strokeWidth={1.5} /><Bug size={15} className="logo-bug" /></span>
       <span className="logo-text"><b>{brandName(config)}</b><small>PEST CONTROL</small></span>
-    </Link>
+    </SmartLink>
   )
 }
 
@@ -31,13 +33,13 @@ function useOutsideClose(onClose: () => void) {
   return ref
 }
 
+/** Public website header: marketing navigation and lead CTAs only. No login or account links. */
 export function SiteHeader() {
-  const { user, config, signOut } = useAuth()
+  const { config } = useAuth()
   const { open } = useInspection()
-  const navigate = useNavigate()
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
-  const [drop, setDrop] = useState<'services' | 'areas' | 'account' | null>(null)
+  const [drop, setDrop] = useState<'services' | 'areas' | null>(null)
   const { data: services } = useLoad(() => api.get<ServiceItem[]>('/api/catalog/services'))
   const navRef = useOutsideClose(() => setDrop(null))
 
@@ -46,7 +48,7 @@ export function SiteHeader() {
     setDrop(null)
   }, [location.pathname, location.hash])
 
-  const toggle = (d: 'services' | 'areas' | 'account') => (e: React.MouseEvent) => {
+  const toggle = (d: 'services' | 'areas') => (e: React.MouseEvent) => {
     e.stopPropagation()
     setDrop(drop === d ? null : d)
   }
@@ -94,13 +96,7 @@ export function SiteHeader() {
           <div className="nav-mobile-extra">
             <button className="btn btn-primary" onClick={() => open()}>Book Inspection</button>
             <a className="btn btn-outline" href={telLink(config)}><Phone size={16} /> {config?.companyPhone}</a>
-            {user?.role === 'CUSTOMER' ? (
-              <>
-                <Link to="/bookings">My bookings</Link>
-                <Link to="/portal">Business account</Link>
-                <button className="link" onClick={() => { signOut(); navigate('/') }}>Logout</button>
-              </>
-            ) : <Link to="/login">Login / Sign up</Link>}
+            <a className="btn btn-ghost" href={waLink(config)} target="_blank" rel="noreferrer"><MessageCircle size={16} /> WhatsApp us</a>
           </div>
         </nav>
 
@@ -108,25 +104,6 @@ export function SiteHeader() {
           <span className="eco-badge"><ShieldCheck size={26} /> <span>100% Safe &amp;<br />Eco-Friendly</span></span>
           <a className="phone-pill" href={telLink(config)}><Phone size={17} /> {config?.companyPhone}</a>
           <button className="btn btn-primary header-cta" onClick={() => open()}>Book Inspection</button>
-          {user?.role === 'CUSTOMER' ? (
-            <div className="nav-drop">
-              <button type="button" className="account-btn" onClick={toggle('account')} aria-label="My account">
-                <User size={18} /> <ChevronDown size={14} />
-              </button>
-              {drop === 'account' && (
-                <div className="nav-drop-panel account-panel">
-                  <span className="drop-title">{user.name}</span>
-                  <Link to="/bookings">My bookings</Link>
-                  <Link to="/amc">Annual contracts</Link>
-                  <Link to="/portal">Business account</Link>
-                  <Link to="/profile">Profile</Link>
-                  <button className="link" onClick={() => { signOut(); navigate('/') }}>Logout</button>
-                </div>
-              )}
-            </div>
-          ) : (
-            <Link to="/login" className="login-link">Login</Link>
-          )}
           <button className="menu-btn" aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={(e) => { e.stopPropagation(); setMenuOpen(!menuOpen) }}>
             {menuOpen ? <X /> : <Menu />}
           </button>
@@ -172,10 +149,10 @@ export function SiteFooter() {
           <Link to="/#process"><ChevronRight size={15} /> Our Process</Link>
           <Link to="/amc-plans"><ChevronRight size={15} /> AMC Plans</Link>
           <Link to="/tips"><ChevronRight size={15} /> Pest Tips</Link>
-          <Link to="/portal"><ChevronRight size={15} /> Business Account</Link>
+          <Link to="/book-now"><ChevronRight size={15} /> Book a Service</Link>
+          <Link to="/contact"><ChevronRight size={15} /> Contact Us</Link>
           <Link to="/privacy"><ChevronRight size={15} /> Privacy Policy</Link>
           <Link to="/terms"><ChevronRight size={15} /> Terms &amp; Conditions</Link>
-          <Link to="/staff"><ChevronRight size={15} /> Staff Login</Link>
         </div>
         <div className="footer-col">
           <h4>Contact Info</h4>
@@ -215,5 +192,50 @@ export function MobileActionBar() {
       <a className="call" href={telLink(config)}><Phone size={18} /> Call Now</a>
       <a className="wa" href={waLink(config)} target="_blank" rel="noreferrer"><MessageCircle size={18} /> WhatsApp</a>
     </div>
+  )
+}
+
+/**
+ * App portal header (app.yourdomain.com): customer account navigation. The logo returns to the public website.
+ */
+export function AppHeader() {
+  const { user, signOut } = useAuth()
+  const navigate = useNavigate()
+  const customer = user?.role === 'CUSTOMER'
+  return (
+    <header className="site-header app-header">
+      <div className="site-header-inner">
+        <Logo href={siteHref('/')} />
+        <span className="app-tag">{customer ? 'My account' : 'Customer & staff login'}</span>
+        <nav className="app-nav" aria-label="Account">
+          {customer ? (
+            <>
+              <NavLink to="/bookings">My bookings</NavLink>
+              <NavLink to="/amc">Annual contracts</NavLink>
+              <NavLink to="/portal">Business</NavLink>
+              <NavLink to="/profile"><User size={16} /> {user.name.split(' ')[0]}</NavLink>
+              <button className="link" onClick={() => { signOut(); navigate('/login') }}>Logout</button>
+            </>
+          ) : (
+            <SmartLink to={siteHref('/')}>← Back to website</SmartLink>
+          )}
+        </nav>
+      </div>
+    </header>
+  )
+}
+
+export function AppFooter() {
+  const { config } = useAuth()
+  return (
+    <footer className="app-footer">
+      <span>© {new Date().getFullYear()} {config?.companyName}</span>
+      <span className="row wrap">
+        <a href={telLink(config)}><Phone size={14} /> {config?.companyPhone}</a>
+        <SmartLink to={siteHref('/privacy')}>Privacy</SmartLink>
+        <SmartLink to={siteHref('/terms')}>Terms</SmartLink>
+        <SmartLink to={siteHref('/')}>Website</SmartLink>
+      </span>
+    </footer>
   )
 }

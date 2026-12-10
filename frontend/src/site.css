@@ -513,3 +513,29 @@ label.with-icon > span svg { color: var(--orange); }
 }
 @media (max-width: 1360px) { .phone-pill { display: none; } }
 @media (max-width: 680px) { .site-main { padding-bottom: 4.5rem; } }
+
+/* ---------------- images ---------------- */
+.site img { max-width: 100%; }
+.hero-photo img { background: #eef3f9; }
+.space-card img, .photo-card-img, .blog-card img { background: #eef3f9; }
+
+/* ---------------- app portal (app.yourdomain.com) ---------------- */
+.app-header .site-header-inner { gap: 1.2rem; }
+.app-tag { color: var(--gray); font-size: .9rem; border-left: 1px solid var(--line); padding-left: 1rem; }
+.app-nav { margin-left: auto; display: flex; align-items: center; gap: .3rem; flex-wrap: wrap; }
+.app-nav a { color: var(--blue); text-decoration: none; font-weight: 500; padding: .45rem .7rem; border-radius: 8px; display: inline-flex; align-items: center; gap: .3rem; }
+.app-nav a.active { background: var(--blue-soft); color: var(--blue); }
+.app-nav .link { padding: .45rem .7rem; text-decoration: none; }
+.app-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .8rem; padding: 1rem 1.25rem; border-top: 1px solid var(--line); color: var(--gray); font-size: .88rem; max-width: var(--site-max); margin: 0 auto; width: 100%; }
+.app-footer a { color: var(--gray); text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: .3rem; }
+.app-portal .site-main { background: #f7f9fc; padding-top: 1rem; }
+.auth-portal { max-width: 960px; margin: 2rem auto; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center; }
+.auth-portal .auth-box { margin: 0; }
+.auth-intro h1 { font-size: 2rem; }
+.auth-switch { margin-top: .6rem; }
+@media (max-width: 760px) {
+  .auth-portal { grid-template-columns: 1fr; margin: 1rem auto; }
+  .app-tag { display: none; }
+  .app-nav { gap: 0; }
+  .app-nav a { padding: .35rem .45rem; font-size: .9rem; }
+}

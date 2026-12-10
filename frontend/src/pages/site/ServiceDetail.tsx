@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { SmartLink, go } from '../../components/SmartLink'
+import { appHref } from '../../mode'
 import {
   ArrowRight, CalendarDays, CheckCircle2, CircleCheck, Clock, Leaf, PawPrint, ShieldCheck, Target, Timer, Zap,
 } from 'lucide-react'
 import { api } from '../../api'
 import { useAuth } from '../../auth'
-import { Eyebrow, IconCircle, PestIcon, Photo, Stars, TwoTone } from '../../components/site/bits'
+import { Eyebrow, IconCircle, PestIcon, Photo, SERVICE_FALLBACK, serviceImage, Stars, TwoTone } from '../../components/site/bits'
 import { useInspection } from '../../components/site/Inspection'
 import { RatingSummary, ReviewCards, TrustedLine, useReviews } from '../../components/site/Reviews'
 import { ErrorText, Loading, useLoad } from '../../components/ui'
@@ -63,11 +65,11 @@ export function SiteServiceDetail() {
             </div>
             <div className="row wrap">
               <button className="btn btn-primary btn-lg" onClick={() => open(pestLabel)}><CalendarDays size={18} /> Get a Free Inspection</button>
-              <Link to={`/book/${s.id}`} className="btn btn-ghost-light btn-lg">Book Now <ArrowRight size={18} /></Link>
+              <SmartLink to={appHref(`/book/${s.id}`)} className="btn btn-ghost-light btn-lg">Book Online <ArrowRight size={18} /></SmartLink>
             </div>
           </div>
           <div className="hero-photo">
-            <Photo src={s.imageUrl || `/images/services/${s.slug}.jpg`} alt={s.name} icon={<PestIcon pestType={s.pestType} size={64} />} />
+            <Photo src={serviceImage(s.slug, s.imageUrl)} fallback={SERVICE_FALLBACK} alt={`${s.name} in progress`} priority icon={<PestIcon pestType={s.pestType} size={64} />} />
             {allReviews && allReviews.reviewCount > 0 && (
               <div className="hero-badge">
                 <ShieldCheck size={34} />
@@ -186,7 +188,7 @@ function Pricing({ service: s, inclusions, onBook }: { service: ServiceItem; inc
           <div className="plan-price">{rupees(s.basePrice)}</div>
           <small className="muted">+ {s.gstRate}% GST</small>
           <ul>{features.map((f) => <li key={f}><CheckCircle2 size={15} /> {f}</li>)}</ul>
-          <Link to={`/book/${s.id}`} className="btn btn-primary btn-sm">Book Now</Link>
+          <SmartLink to={appHref(`/book/${s.id}`)} className="btn btn-primary btn-sm">Book Now</SmartLink>
         </div>
         <BookCard onBook={onBook} />
       </div>
@@ -208,7 +210,7 @@ function Pricing({ service: s, inclusions, onBook }: { service: ServiceItem; inc
           <small className="muted">One time treatment + GST</small>
           <ul>{features.slice(0, 4).map((f) => <li key={f}><CheckCircle2 size={15} /> {f}</li>)}</ul>
           <button className={`btn btn-sm ${i === 1 ? 'btn-green' : 'btn-outline'}`}
-            onClick={() => navigate(`/book/${s.id}?${p.bhk ? `bhk=${p.bhk}` : `area=${p.area}`}`)}>BOOK NOW</button>
+            onClick={() => go(appHref(`/book/${s.id}?${p.bhk ? `bhk=${p.bhk}` : `area=${p.area}`}`), navigate)}>BOOK NOW</button>
         </div>
       ))}
       <BookCard onBook={onBook} />

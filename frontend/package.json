@@ -5,8 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:site": "vite --mode site",
+    "dev:app": "vite --mode app",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "build:site": "tsc -b && vite build --mode site",
+    "build:app": "tsc -b && vite build --mode app",
+    "build:all": "tsc -b && vite build --mode site && vite build --mode app",
+    "preview": "vite preview",
+    "illustrations": "python3 scripts/illustrations.py"
   },
   "dependencies": {
     "lucide-react": "^1.89.0",

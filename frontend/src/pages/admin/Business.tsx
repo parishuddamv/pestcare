@@ -340,7 +340,7 @@ function PostEditor({ post, onClose, onSaved }: { post?: BlogPost; onClose: () =
         <div className="grid-2">
           <label>Category<select value={f.category} onChange={set('category')}>{BLOG_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}</select></label>
           <label>URL (auto if empty)<input value={f.slug} onChange={set('slug')} placeholder="e.g. monsoon-mosquito-tips" /></label>
-          <label>Cover image URL<input value={f.coverImageUrl} onChange={set('coverImageUrl')} placeholder="/images/blog/....jpg" /></label>
+          <label>Cover image URL<input value={f.coverImageUrl} onChange={set('coverImageUrl')} placeholder="Leave empty for the category illustration" /></label>
         </div>
         <label>Short summary (shown on cards)<input value={f.excerpt} onChange={set('excerpt')} maxLength={400} /></label>
         <div className="row between"><b>Content</b><button type="button" className="link" onClick={() => setPreview(!preview)}>{preview ? 'Edit' : 'Preview'}</button></div>

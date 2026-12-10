@@ -1,108 +1,10 @@
-import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
 import { api, downloadFile } from '../../api'
-import { useAuth } from '../../auth'
-import { AddressPicker } from '../../components/AddressPicker'
-import { OtpLogin } from '../../components/OtpLogin'
 import { PayButton } from '../../components/PayButton'
 import { Badge, Empty, ErrorText, Loading, useLoad } from '../../components/ui'
-import type { Contract, Frequency, ServiceItem } from '../../types'
-import { errorMessage, formatDate, formatINR, pretty, slotLabel, todayIST } from '../../utils'
-
-/** Landing + quote request for commercial customers. */
-export function Business() {
-  const { user, config } = useAuth()
-  const navigate = useNavigate()
-  const { data: services } = useLoad(() => api.get<ServiceItem[]>('/api/catalog/services?category=COMMERCIAL'))
-  const [serviceId, setServiceId] = useState<number>()
-  const [propertyType, setPropertyType] = useState('RESTAURANT')
-  const [area, setArea] = useState(1500)
-  const [bhk, setBhk] = useState(2)
-  const [frequency, setFrequency] = useState<Frequency>('QUARTERLY')
-  const [startDate, setStartDate] = useState(todayIST(3))
-  const [addressId, setAddressId] = useState<number>()
-  const [businessName, setBusinessName] = useState(user?.businessName ?? '')
-  const [gstin, setGstin] = useState(user?.gstin ?? '')
-  const [notes, setNotes] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (services?.length && !serviceId) setServiceId(services[0].id)
-  }, [services, serviceId])
-
-  const service = services?.find((s) => s.id === serviceId)
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!addressId) return setError('Choose or add the site address')
-    setBusy(true)
-    setError(null)
-    try {
-      const c = await api.post<Contract>('/api/amc', {
-        serviceId, addressId, propertyType, areaSqft: area, bhk, frequency, startDate,
-        businessName, gstin: gstin.toUpperCase(), notes,
-      })
-      navigate(`/amc/${c.id}`)
-    } catch (err) {
-      setError(errorMessage(err))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <div className="narrow stack">
-      <section className="hero hero-sm">
-        <h1>Annual pest management for businesses</h1>
-        <p>Scheduled visits, FSSAI-friendly treatments, service reports after every visit, GST invoices with your GSTIN.</p>
-      </section>
-
-      <form className="card stack" onSubmit={submit}>
-        <h3>Get an instant AMC quote</h3>
-        <div className="grid-2">
-          <label>
-            Service
-            <select value={serviceId ?? ''} onChange={(e) => setServiceId(Number(e.target.value))}>
-              {services?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-            </select>
-          </label>
-          <label>
-            Property type
-            <select value={propertyType} onChange={(e) => setPropertyType(e.target.value)}>
-              {config?.propertyTypes.filter((p) => p.commercial || service?.category === 'BOTH')
-                .map((p) => <option key={p.value} value={p.value}>{pretty(p.value)}</option>)}
-            </select>
-          </label>
-          {service?.pricingUnit === 'PER_BHK' ? (
-            <label>Size<select value={bhk} onChange={(e) => setBhk(Number(e.target.value))}>
-              {[1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{n} BHK</option>)}</select></label>
-          ) : (
-            <label>Area (sq ft)<input type="number" min={100} step={100} value={area} onChange={(e) => setArea(Number(e.target.value))} /></label>
-          )}
-          <label>
-            Visit frequency
-            <select value={frequency} onChange={(e) => setFrequency(e.target.value as Frequency)}>
-              {config?.frequencies.map((f) => <option key={f.value} value={f.value}>{pretty(f.value)} ({f.visitsPerYear} visits/yr)</option>)}
-            </select>
-          </label>
-          <label>Start date<input type="date" value={startDate} min={todayIST()} max={todayIST(90)} onChange={(e) => setStartDate(e.target.value)} /></label>
-          <label>Business name<input value={businessName} onChange={(e) => setBusinessName(e.target.value)} maxLength={160} /></label>
-          <label>GSTIN (optional)<input value={gstin} onChange={(e) => setGstin(e.target.value.toUpperCase())} maxLength={15} placeholder="29ABCDE1234F1Z5" /></label>
-        </div>
-
-        <h3>Site address</h3>
-        {user?.role === 'CUSTOMER' ? <AddressPicker value={addressId} onChange={(id) => setAddressId(id)} />
-          : user ? <p className="error">Staff accounts cannot request quotes.</p>
-          : <OtpLogin />}
-
-        <label>Anything we should know?<textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} maxLength={1000} /></label>
-        <ErrorText error={error} />
-        <button className="btn btn-primary btn-lg" disabled={busy || user?.role !== 'CUSTOMER'}>{busy ? 'Calculating…' : 'Get quote'}</button>
-      </form>
-    </div>
-  )
-}
+import type { Contract } from '../../types'
+import { errorMessage, formatDate, formatINR, pretty, slotLabel } from '../../utils'
 
 export function MyContracts() {
   const { data, loading } = useLoad(() => api.get<Contract[]>('/api/amc'))
@@ -111,7 +13,7 @@ export function MyContracts() {
     <>
       <div className="row between">
         <h1>Annual contracts</h1>
-        <Link to="/business" className="btn btn-primary btn-sm">New quote</Link>
+        <Link to="/amc-quote" className="btn btn-primary btn-sm">New quote</Link>
       </div>
       {data?.length === 0 && <Empty>No contracts yet.</Empty>}
       <div className="list">

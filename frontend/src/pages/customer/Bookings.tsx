@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { api, downloadFile } from '../../api'
+import { SmartLink } from '../../components/SmartLink'
+import { siteHref } from '../../mode'
 import { useAuth } from '../../auth'
 import { PayButton } from '../../components/PayButton'
 import { AuthImage, Badge, Empty, ErrorText, Loading, Modal, useLoad } from '../../components/ui'
@@ -14,7 +16,7 @@ export function MyBookings() {
     <>
       <h1>My bookings</h1>
       <ErrorText error={error} />
-      {data?.length === 0 && <Empty>No bookings yet. <Link to="/">Book a service</Link></Empty>}
+      {data?.length === 0 && <Empty>No bookings yet. <SmartLink to={siteHref('/services')}>Book a service</SmartLink></Empty>}
       <div className="list">
         {data?.map((b) => (
           <Link key={b.id} to={`/bookings/${b.id}`} className="card list-item">

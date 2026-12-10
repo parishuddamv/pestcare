@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import {
   Award, Bed, Bug, Droplets, Headphones, House, ImageIcon, Leaf, Rat, ShieldCheck, Sparkles, SprayCan, Star, CalendarCheck,
 } from 'lucide-react'
@@ -22,20 +22,35 @@ export function IconCircle({ children, size = 'md', solid }: { children: ReactNo
   return <span className={`icon-circle icon-circle-${size} ${solid ? 'icon-circle-solid' : ''}`}>{children}</span>
 }
 
+/** Brand illustration for a service page URL (falls back to the general one). */
+export const serviceImage = (slug: string, override?: string) => override || `/images/site/services/${slug}.svg`
+export const SERVICE_FALLBACK = '/images/site/services/general-pest-control.svg'
+
 /**
- * Photo slot. Drop your own photos into frontend/public/images (see public/images/README.md).
- * Until then a branded placeholder is shown, so the layout never breaks.
+ * Image slot. Tries `src`, then `fallback`, then shows a branded placeholder, so the layout never breaks.
+ * width/height reserve space (no layout shift); `priority` is for the one above-the-fold hero image.
  */
-export function Photo({ src, alt, className, icon }: { src?: string; alt: string; className?: string; icon?: ReactNode }) {
-  const [failed, setFailed] = useState(!src)
-  if (failed) {
+export function Photo({ src, fallback, alt, className, icon, width = 640, height = 400, priority }: {
+  src?: string; fallback?: string; alt: string; className?: string; icon?: ReactNode; width?: number; height?: number; priority?: boolean
+}) {
+  const [current, setCurrent] = useState(src || fallback)
+  const [failed, setFailed] = useState(!src && !fallback)
+  useEffect(() => {
+    setCurrent(src || fallback)
+    setFailed(!src && !fallback)
+  }, [src, fallback])
+  if (failed || !current) {
     return (
       <div className={`photo-ph ${className ?? ''}`} role="img" aria-label={alt}>
         {icon ?? <ImageIcon size={36} strokeWidth={1.4} />}
       </div>
     )
   }
-  return <img src={src} alt={alt} className={className} loading="lazy" onError={() => setFailed(true)} />
+  return (
+    <img src={current} alt={alt} className={className} width={width} height={height} decoding="async"
+      loading={priority ? 'eager' : 'lazy'} {...(priority ? { fetchpriority: 'high' } : {})}
+      onError={() => (fallback && current !== fallback ? setCurrent(fallback) : setFailed(true))} />
+  )
 }
 
 export function Stars({ value, size = 16 }: { value: number; size?: number }) {

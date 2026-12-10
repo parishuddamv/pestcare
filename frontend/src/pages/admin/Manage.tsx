@@ -342,7 +342,7 @@ function ServiceModal({ service, onClose, onSaved }: { service?: ServiceItem; on
           <legend>Website page</legend>
           <div className="grid-2">
             <label>Page URL<input value={f.slug} onChange={set('slug')} placeholder="e.g. cockroach-control (auto if empty)" /></label>
-            <label>Photo URL<input value={f.imageUrl} onChange={set('imageUrl')} placeholder="/images/services/cockroach-control.jpg" /></label>
+            <label>Photo URL<input value={f.imageUrl} onChange={set('imageUrl')} placeholder="/images/site/services/cockroach-control.svg (default) or your photo URL" /></label>
           </div>
           <label>Tagline (shown under the page title)<input value={f.tagline} onChange={set('tagline')} maxLength={300} /></label>
           <label>Signs of infestation (one per line)<textarea value={f.signs} onChange={set('signs')} rows={4} maxLength={2000} /></label>

@@ -6,7 +6,8 @@ import {
 } from 'lucide-react'
 import { useAuth, useCan } from '../auth'
 import type { Permission } from '../types'
-import { MobileActionBar, SiteFooter, SiteHeader } from './site/SiteChrome'
+import { MODE, isSitePath } from '../mode'
+import { AppFooter, AppHeader, MobileActionBar, SiteFooter, SiteHeader } from './site/SiteChrome'
 
 /** Scrolls to #anchors (e.g. /#process) after navigation, otherwise to the top of the new page. */
 function ScrollManager() {
@@ -23,18 +24,36 @@ function ScrollManager() {
 
 export function Layout() {
   const { user } = useAuth()
+  const { pathname } = useLocation()
   const staff = user && user.role !== 'CUSTOMER'
+  const publicPage = MODE !== 'app' && isSitePath(pathname)
+  let chrome
+  if (publicPage) {
+    // Public website: marketing header/footer, never login links
+    chrome = (
+      <div className="app site">
+        <SiteHeader />
+        <main className="site-main"><Outlet /></main>
+        <SiteFooter />
+        <MobileActionBar />
+      </div>
+    )
+  } else if (staff) {
+    chrome = user.role === 'TECHNICIAN' ? <TechLayout /> : <OfficeLayout />
+  } else {
+    // App portal: login pages and customer account pages
+    chrome = (
+      <div className="app site app-portal">
+        <AppHeader />
+        <main className="site-main"><Outlet /></main>
+        <AppFooter />
+      </div>
+    )
+  }
   return (
     <>
       <ScrollManager />
-      {staff ? (user.role === 'TECHNICIAN' ? <TechLayout /> : <OfficeLayout />) : (
-        <div className="app site">
-          <SiteHeader />
-          <main className="site-main"><Outlet /></main>
-          <SiteFooter />
-          <MobileActionBar />
-        </div>
-      )}
+      {chrome}
     </>
   )
 }

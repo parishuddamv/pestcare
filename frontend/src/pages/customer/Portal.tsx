@@ -43,7 +43,7 @@ export function BusinessPortal() {
         <div className="row wrap">
           <button className="btn btn-ghost" onClick={() => setModal('site')}><Plus size={16} /> Add site</button>
           {data.owner && <button className="btn btn-ghost" onClick={() => setModal('member')}><Users size={16} /> Add colleague</button>}
-          <Link to="/amc-plans" className="btn btn-primary">New AMC quote</Link>
+          <Link to="/amc-quote" className="btn btn-primary">New AMC quote</Link>
         </div>
       </div>
 
@@ -65,7 +65,7 @@ export function BusinessPortal() {
         </section>
         <section className="card">
           <h3><ShieldCheck size={18} /> Contracts</h3>
-          {data.contracts?.length === 0 ? <p className="muted small">No contracts yet. <Link to="/amc-plans">Get an AMC quote</Link> for a site.</p> : (
+          {data.contracts?.length === 0 ? <p className="muted small">No contracts yet. <Link to="/amc-quote">Get an AMC quote</Link> for a site.</p> : (
             <ul className="plain">{data.contracts?.map((c) => (
               <li key={c.id} className="job-line row between">
                 <span><Link to={`/amc/${c.id}`}>{c.serviceName}</Link> · {c.address.siteName ?? c.address.city}

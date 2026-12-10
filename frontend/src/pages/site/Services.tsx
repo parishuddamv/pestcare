@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, Award, Briefcase, Building, Building2, Car, CheckSquare, House, Leaf, Settings, ShieldCheck } from 'lucide-react'
 import { api } from '../../api'
-import { IconCircle, PestIcon, Photo, TwoTone } from '../../components/site/bits'
+import { IconCircle, PestIcon, Photo, SERVICE_FALLBACK, serviceImage, TwoTone } from '../../components/site/bits'
 import { Loading, useLoad } from '../../components/ui'
 import type { ServiceItem } from '../../types'
 import { formatINR } from '../../utils'
@@ -39,7 +39,7 @@ export function SiteServices() {
         <div className="space-list">
           {SPACES.filter((s) => !data || available.has(s.slug)).map((s) => (
             <article key={s.slug} className="space-card">
-              <Photo src={`/images/services/${s.slug}.jpg`} alt={s.title} icon={s.icon} />
+              <Photo src={serviceImage(s.slug)} fallback={SERVICE_FALLBACK} alt={`${s.title} pest control`} icon={s.icon} />
               <div className="space-body">
                 <h3>{s.icon} {s.title}</h3>
                 <p>{s.text}</p>
@@ -100,7 +100,7 @@ function ServiceGrid({ services }: { services: ServiceItem[] }) {
     <div className="photo-cards">
       {services.map((s) => (
         <article key={s.id} className="photo-card">
-          <Photo src={s.imageUrl || `/images/services/${s.slug}.jpg`} alt={s.name} className="photo-card-img"
+          <Photo src={serviceImage(s.slug, s.imageUrl)} fallback={SERVICE_FALLBACK} alt={s.name} className="photo-card-img"
             icon={<PestIcon pestType={s.pestType} size={44} />} />
           <div className="photo-card-body">
             <IconCircle><PestIcon pestType={s.pestType} /></IconCircle>

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../../api'
 import { useAuth } from '../../auth'
 import { OtpLogin } from '../../components/OtpLogin'
@@ -7,14 +7,25 @@ import { ErrorText, useLoad } from '../../components/ui'
 import type { Address, User } from '../../types'
 import { errorMessage } from '../../utils'
 
+/** Login portal landing (app subdomain): customers use OTP, staff use their password. */
 export function Login() {
-  const { user } = useAuth()
+  const { user, config } = useAuth()
   const navigate = useNavigate()
-  if (user) return <Navigate to={home(user)} replace />
+  const location = useLocation()
+  const from = (location.state as { from?: { pathname: string } } | null)?.from?.pathname
+  if (user) return <Navigate to={from ?? home(user)} replace />
   return (
-    <div className="auth-box card">
-      <h1>Log in or sign up</h1>
-      <OtpLogin onDone={(u) => navigate(home(u))} />
+    <div className="auth-portal">
+      <div className="auth-intro">
+        <h1>Welcome to {config?.companyName?.replace(/ (Services )?Pvt Ltd$/, '') ?? 'PestCare'}</h1>
+        <p className="muted">Track bookings, pay online, download GST invoices and service certificates, and manage annual contracts.</p>
+      </div>
+      <div className="auth-box card">
+        <h2>Customer login</h2>
+        <p className="muted small">New here? Just enter your mobile number. We'll create your account.</p>
+        <OtpLogin onDone={(u) => navigate(from ?? home(u))} />
+        <p className="small center auth-switch">Staff member? <Link to="/staff">Log in with password</Link></p>
+      </div>
     </div>
   )
 }
@@ -41,10 +52,12 @@ export function StaffLogin() {
   return (
     <form className="auth-box card stack" onSubmit={submit}>
       <h1>Staff login</h1>
+      <p className="muted small">For office staff and technicians.</p>
       <label>Mobile number<input inputMode="numeric" value={phone} onChange={(e) => setPhone(e.target.value)} required /></label>
       <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
       <ErrorText error={error} />
       <button className="btn btn-primary">Log in</button>
+      <p className="small center auth-switch">Customer? <Link to="/login">Log in with OTP</Link></p>
     </form>
   )
 }

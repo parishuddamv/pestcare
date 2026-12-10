@@ -27,7 +27,7 @@ export function SiteAbout() {
           </div>
         </div>
         <div className="hero-photo hero-photo-round">
-          <Photo src="/images/team.jpg" alt="Our technician team" icon={<Users size={60} strokeWidth={1.2} />} />
+          <Photo src="/images/site/team.svg" alt="Our trained pest control team" width={1000} height={760} priority icon={<Users size={60} strokeWidth={1.2} />} />
         </div>
       </section>
 

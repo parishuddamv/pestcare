@@ -15,6 +15,9 @@ import { Login, Profile, StaffLogin } from './pages/customer/Account'
 import { ContractDetail, MyContracts } from './pages/customer/Amc'
 import { Book } from './pages/customer/Book'
 import { BookingDetail, MyBookings } from './pages/customer/Bookings'
+import { AmcQuote } from './pages/customer/AmcQuote'
+import { ToApp, ToSite } from './components/SmartLink'
+import { MODE } from './mode'
 import { BusinessPortal } from './pages/customer/Portal'
 import { SiteAbout } from './pages/site/About'
 import { SiteAmcPlans } from './pages/site/AmcPlans'
@@ -53,8 +56,24 @@ function HomeRoute() {
   if (loading) return <Loading />
   if (user && isOffice(user.role)) return <Navigate to={user.permissions.includes('DASHBOARD') ? '/admin' : '/me'} replace />
   if (user?.role === 'TECHNICIAN') return <Navigate to="/tech" replace />
+  if (MODE === 'app') return <Navigate to={user ? (user.businessAccountId ? '/portal' : '/bookings') : '/login'} replace />
   return <SiteHome />
 }
+
+/** Public website pages (www). In the app build they redirect to the website. */
+const siteRoutes = (el: (page: ReactNode) => ReactNode) => [
+  <Route key="services" path="/services" element={el(<SiteServices />)} />,
+  <Route key="service" path="/services/:slug" element={el(<SiteServiceDetail />)} />,
+  <Route key="about" path="/about" element={el(<SiteAbout />)} />,
+  <Route key="contact" path="/contact" element={el(<SiteContact />)} />,
+  <Route key="book-now" path="/book-now" element={el(<SiteQuickBook />)} />,
+  <Route key="amc-plans" path="/amc-plans" element={el(<SiteAmcPlans />)} />,
+  <Route key="business" path="/business" element={el(<Navigate to="/amc-plans" replace />)} />,
+  <Route key="tips" path="/tips" element={el(<SiteBlog />)} />,
+  <Route key="tip" path="/tips/:slug" element={el(<SiteArticle />)} />,
+  <Route key="privacy" path="/privacy" element={el(<SitePrivacy />)} />,
+  <Route key="terms" path="/terms" element={el(<SiteTerms />)} />,
+]
 
 const office = (perm: Permission | Permission[], el: ReactNode) => <RequirePerm perm={perm}>{el}</RequirePerm>
 
@@ -65,20 +84,16 @@ export default function App() {
         <InspectionProvider>
           <Routes>
             <Route element={<Layout />}>
-              {/* public website */}
               <Route path="/" element={<HomeRoute />} />
-              <Route path="/services" element={<SiteServices />} />
-              <Route path="/services/:slug" element={<SiteServiceDetail />} />
-              <Route path="/about" element={<SiteAbout />} />
-              <Route path="/contact" element={<SiteContact />} />
-              <Route path="/book-now" element={<SiteQuickBook />} />
-              <Route path="/amc-plans" element={<SiteAmcPlans />} />
-              <Route path="/business" element={<Navigate to="/amc-plans" replace />} />
-              <Route path="/tips" element={<SiteBlog />} />
-              <Route path="/tips/:slug" element={<SiteArticle />} />
-              <Route path="/privacy" element={<SitePrivacy />} />
-              <Route path="/terms" element={<SiteTerms />} />
+              {siteRoutes((page) => (MODE === 'app' ? <ToSite /> : page))}
+              {MODE === 'site' ? (
+                // Public website build: every app URL goes to the app subdomain
+                <Route path="*" element={<ToApp />} />
+              ) : (
+              <>
+              {/* app portal: login and signed-in application */}
               <Route path="/book/:serviceId" element={<Contained><Book /></Contained>} />
+              <Route path="/amc-quote" element={<Contained><AmcQuote /></Contained>} />
               <Route path="/login" element={<Contained><Login /></Contained>} />
               <Route path="/staff" element={<Contained><StaffLogin /></Contained>} />
 
@@ -118,6 +133,8 @@ export default function App() {
               <Route path="/tech/me" element={<RequireRole role="TECHNICIAN"><MyAttendance /></RequireRole>} />
 
               <Route path="*" element={<Navigate to="/" replace />} />
+              </>
+              )}
             </Route>
           </Routes>
         </InspectionProvider>

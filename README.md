@@ -55,6 +55,31 @@ frontend/   React app              (pages/customer, pages/admin, pages/tech)
 deploy/     gcp-setup.sh, cloudbuild.yaml
 ```
 
+## Two front ends: website and app portal
+
+The React code builds into two separately deployable sites:
+
+| Build | Command | Output | Domain | Contains |
+|---|---|---|---|---|
+| Public website | `npm run build:site` | `dist-site/` | `www.yourdomain.com` | Marketing pages, service pages, AMC plans, Pest Tips, contact and inspection requests. **No login anywhere.** Indexed by search engines (robots.txt, sitemap.xml, social preview image). |
+| App portal | `npm run build:app` | `dist-app/` | `app.yourdomain.com` | Customer login (OTP), staff login, online booking and payment, AMC quotes, customer accounts, business portal, office screens, technician app. Hidden from search engines (`noindex`). |
+
+Each build needs to know the other's address at build time:
+
+```bash
+VITE_APP_URL=https://app.yourdomain.com  VITE_SITE_URL=https://www.yourdomain.com  npm run build:site
+VITE_SITE_URL=https://www.yourdomain.com npm run build:app
+```
+
+How the two connect:
+- "Book Online" and plan buttons on the website open `app.yourdomain.com/book/...`; "Instant online quote" opens `app.yourdomain.com/amc-quote`.
+- Any app URL typed on the website (e.g. `www…/login`, `www…/admin`) forwards to the app subdomain, so old links keep working.
+- On the app, website URLs forward back to `www`, and the logo returns to the website.
+- Both call the same API at `/api` on their own domain, so no cross-site cookies or CORS are involved.
+- Set the backend's `PUBLIC_BASE_URL` to `https://app.yourdomain.com`: WhatsApp/SMS links (live tracking, rating) open the app.
+
+`npm run build` (no mode) still produces one combined site in `dist/`, handy for a single-domain setup or local development.
+
 ## Run locally
 
 **Option A: everything in Docker**
@@ -62,7 +87,8 @@ deploy/     gcp-setup.sh, cloudbuild.yaml
 ```bash
 docker compose up --build
 ```
-Open http://localhost:3000. Admin: **Staff login** with `9999999999` / `Admin@123`.
+- Website: http://localhost:3000
+- App and login: http://localhost:3001. Admin: **Staff login** with `9999999999` / `Admin@123`.
 
 **Option B: for development**
 
@@ -73,8 +99,11 @@ docker compose up -d db
 # 2. API (http://localhost:8080)
 cd backend && mvn spring-boot:run
 
-# 3. Web (http://localhost:5173, proxies /api to 8080)
+# 3. Web (http://localhost:5173, website and app together; proxies /api to 8080)
 cd frontend && cp .env.example .env && npm install && npm run dev
+# Login is at http://localhost:5173/login. To try the split setup instead:
+#   VITE_APP_URL=http://localhost:5174 npm run dev:site     (website on 5173)
+#   VITE_SITE_URL=http://localhost:5173 npm run dev:app     (app on 5174)
 ```
 
 In dev mode (`DEV_MODE=true`, the default):
@@ -157,15 +186,31 @@ gcloud run services update pestcare-api --region asia-south1 \
   --update-env-vars WHATSAPP_PHONE_NUMBER_ID=...,MSG91_OTP_TEMPLATE_ID=...,COMPANY_ADDRESS="..."
 ```
 
-### Deploy the frontend (Firebase Hosting)
+### Deploy the two front ends (Firebase Hosting, two sites)
 ```bash
 npm install -g firebase-tools
 cd frontend
 firebase login && firebase use --add your-project
-VITE_GOOGLE_MAPS_API_KEY=... npm run build
+
+# one time: create a second Hosting site for the app and map both targets
+firebase hosting:sites:create your-project-app
+firebase target:apply hosting site your-project          # default site -> www
+firebase target:apply hosting app  your-project-app      # second site  -> app
+
+# every release
+export VITE_GOOGLE_MAPS_API_KEY=...
+VITE_APP_URL=https://app.yourdomain.com VITE_SITE_URL=https://www.yourdomain.com npm run build:site
+VITE_SITE_URL=https://www.yourdomain.com npm run build:app
 firebase deploy --only hosting
 ```
-`firebase.json` sends `/api/**` to the `pestcare-api` Cloud Run service, so the site and API share one domain and no CORS setup is needed. Add your own domain (e.g. `pestcare.in`) in the Firebase console.
+Then in the Firebase console add the custom domain `www.yourdomain.com` to the `site` target and `app.yourdomain.com` to the
+`app` target, and create the DNS records it shows. Both sites send `/api/**` to the `pestcare-api` Cloud Run service.
+Deploy the API with `_CORS_ORIGINS=https://www.yourdomain.com,https://app.yourdomain.com` and
+`_PUBLIC_BASE_URL=https://app.yourdomain.com`.
+
+Prefer containers? `frontend/Dockerfile` takes `--build-arg APP_MODE=site|app` plus `VITE_APP_URL` / `VITE_SITE_URL`,
+and serves the build with nginx (proxying `/api` to `BACKEND_URL`); deploy each image as its own Cloud Run service and
+map the subdomains to them.
 
 ### Daily job
 `gcp-setup.sh` prints the Cloud Scheduler command. It calls `POST /api/internal/jobs/daily` at 7:00 IST to send next-day visit reminders and AMC renewal reminders, and to expire finished contracts.
@@ -183,10 +228,14 @@ Cloud Run scales to zero; Cloud SQL `db-f1-micro` is the main fixed cost (a few 
 - [ ] Google Maps key restricted to your domain
 - [ ] Privacy policy and terms pages (DPDP Act 2023): you store customer phone numbers and addresses
 
-### Photos
-The website shows branded placeholders until you add real photos. Put JPGs in `frontend/public/images/`:
-`hero-home.jpg`, `team.jpg`, `services/<service-page-url>.jpg` (e.g. `services/cockroach-control.jpg`) and `blog/<article-url>.jpg`,
-or set a photo URL per service / article in the admin screens. Use photos you own or have licensed.
+### Images
+The website uses original brand illustrations (SVG, about 136 KB for all 20) from `frontend/public/images/site/`:
+the hero, team, one per service and one per blog category. They are generated by `npm run illustrations`
+(`frontend/scripts/illustrations.py`), so colours and scenes can be changed in one place.
+
+To use your own photos instead, either set a **Photo URL** on a service (Admin › Services) or a **Cover image** on an
+article (Admin › Blog), or replace a file in `public/images/site/` keeping its name. Use photos you own or have licensed.
+`public/images/og-image.png` is the preview shown when the site is shared on WhatsApp or social media.
 
 ### Reviews and claims
 Testimonials and ratings on the website come only from real customer ratings (4★+ with written feedback). Nothing is shown
