@@ -471,8 +471,6 @@ label.with-icon > span svg { color: var(--orange); }
 .section-title { font-size: clamp(1.4rem, 2.4vw, 1.9rem); margin: .5rem 0 .3rem; color: var(--blue); }
 .logo-light .logo-text b { color: #fff; }
 .logo-light .logo-mark { color: #fff; }
-.areas-panel { grid-template-columns: repeat(3, 1fr); min-width: 480px; }
-.areas-panel a { display: inline-flex; align-items: center; gap: .3rem; }
 .photo-cards.six { grid-template-columns: repeat(6, 1fr); }
 .link-card { text-decoration: none; color: inherit; }
 .btn-green { background: var(--green); color: #fff; }
@@ -538,4 +536,48 @@ label.with-icon > span svg { color: var(--orange); }
   .app-tag { display: none; }
   .app-nav { gap: 0; }
   .app-nav a { padding: .35rem .45rem; font-size: .9rem; }
+}
+
+/* ---- Header menus: Services (mega menu) and Areas We Serve ---- */
+/* Wide menus are centred on the header (not the button), so they never run off screen. */
+.site-header-inner { position: relative; }
+.nav-drop-wide { position: static; }
+.nav-drop-wide > .nav-drop-panel { top: calc(100% - .3rem); left: 50%; transform: translateX(-50%); max-width: calc(100vw - 2rem); }
+.nav-drop-panel::before { content: ''; position: absolute; left: 0; right: 0; top: -1.3rem; height: 1.3rem; } /* hover bridge */
+.mega-panel { grid-template-columns: 1fr 1fr 230px; width: 860px; min-width: 0; padding: 1.2rem; gap: 0 1.2rem; }
+.mega-col { display: flex; flex-direction: column; gap: .1rem; }
+.nav-drop-panel a.mega-item { display: flex; gap: .7rem; align-items: flex-start; padding: .5rem .55rem; border-radius: 10px; }
+.nav-drop-panel a.mega-item:hover { background: #f4f7fb; color: var(--blue); }
+.mega-item b { display: block; font-size: .93rem; font-weight: 600; color: var(--blue); }
+.mega-item small { display: block; font-size: .78rem; color: var(--gray); font-weight: 400; line-height: 1.35; }
+.mega-item:hover b { color: var(--orange); }
+.mega-icon { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #e8f3ea; color: var(--green); }
+.mega-icon-orange { background: #fdf0e3; color: var(--orange); }
+.mega-help { background: var(--blue); color: #fff; border-radius: 12px; padding: 1rem; display: flex; flex-direction: column; gap: .5rem; align-self: start; }
+.mega-help b { font-size: .98rem; line-height: 1.3; color: #fff; }
+.mega-help p { margin: 0; font-size: .8rem; color: rgba(255,255,255,.8); line-height: 1.45; }
+.mega-help .btn { justify-content: center; margin: .2rem 0; }
+.nav-drop-panel a.mega-contact { color: #fff; font-size: .85rem; display: inline-flex; gap: .4rem; align-items: center; padding: .15rem 0; }
+.nav-drop-panel a.mega-contact:hover { color: var(--orange); }
+.nav-drop-panel a.drop-all { grid-column: 1 / -1; border-top: 1px solid var(--line); margin-top: .7rem; padding-top: .7rem; color: var(--orange); font-weight: 600; display: inline-flex; gap: .3rem; align-items: center; }
+
+.areas-panel { grid-template-columns: repeat(4, 1fr); width: 680px; min-width: 0; padding: 1.1rem 1.2rem; gap: .3rem 1rem; }
+.areas-lead { grid-column: 1 / -1; margin: 0 0 .5rem; font-size: .88rem; color: var(--gray); display: flex; gap: .4rem; align-items: center; }
+.areas-zone { display: flex; flex-direction: column; }
+.area-link { background: none; border: none; padding: .28rem 0; font: inherit; font-size: .9rem; color: var(--blue); text-align: left; cursor: pointer; font-weight: 500; }
+.area-link:hover { color: var(--orange); }
+.nav-drop-panel > div.areas-foot { flex-direction: row; }
+.areas-foot { grid-column: 1 / -1; border-top: 1px solid var(--line); margin-top: .6rem; padding-top: .7rem; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; align-items: center; font-size: .85rem; color: var(--gray); }
+.nav-drop-panel .areas-foot a { font-size: .85rem; color: var(--orange); font-weight: 600; display: inline-flex; gap: .3rem; align-items: center; padding: 0; }
+
+@media (max-width: 1200px) {
+  .site-nav-open { max-height: calc(100vh - 72px); max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain; }
+  .nav-drop-wide { position: relative; }
+  .nav-drop-wide > .nav-drop-panel { max-width: none; }
+  .nav-drop-panel.mega-panel, .nav-drop-panel.areas-panel { transform: none; width: auto; grid-template-columns: 1fr; padding: .4rem 0 .8rem; }
+  .nav-drop-panel::before { display: none; }
+  .areas-panel { grid-template-columns: 1fr 1fr !important; }
+  .areas-lead, .nav-drop-panel > div.areas-foot { flex-direction: row; }
+.areas-foot { grid-column: 1 / -1; }
+  .mega-help { margin-top: .5rem; }
 }

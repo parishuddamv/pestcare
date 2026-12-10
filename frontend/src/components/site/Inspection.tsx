@@ -4,8 +4,9 @@ import { api } from '../../api'
 import { useAuth } from '../../auth'
 import { errorMessage, todayIST } from '../../utils'
 import { ErrorText, Modal } from '../ui'
+import { serviceAreas } from './bits'
 
-interface Ctx { open: (pestType?: string) => void }
+interface Ctx { open: (pestType?: string, area?: string) => void }
 const InspectionContext = createContext<Ctx>({ open: () => {} })
 
 export const useInspection = () => useContext(InspectionContext)
@@ -14,21 +15,21 @@ export const PEST_OPTIONS = ['Cockroaches', 'Termites', 'Bed bugs', 'Mosquitoes'
 
 /** "Book Inspection" anywhere on the site opens this. Creates an INSPECTION enquiry for the office to call back. */
 export function InspectionProvider({ children }: { children: ReactNode }) {
-  const [pest, setPest] = useState<string | null>(null)
+  const [state, setState] = useState<{ pest: string; area: string } | null>(null)
   return (
-    <InspectionContext.Provider value={{ open: (p) => setPest(p ?? '') }}>
+    <InspectionContext.Provider value={{ open: (p, a) => setState({ pest: p ?? '', area: a ?? '' }) }}>
       {children}
-      {pest !== null && <InspectionModal initialPest={pest} onClose={() => setPest(null)} />}
+      {state && <InspectionModal initialPest={state.pest} initialArea={state.area} onClose={() => setState(null)} />}
     </InspectionContext.Provider>
   )
 }
 
-function InspectionModal({ initialPest, onClose }: { initialPest: string; onClose: () => void }) {
+function InspectionModal({ initialPest, initialArea, onClose }: { initialPest: string; initialArea: string; onClose: () => void }) {
   const { user, config } = useAuth()
   const [f, setF] = useState({
     name: user?.role === 'CUSTOMER' ? user.name : '',
     phone: user?.role === 'CUSTOMER' ? user.phone : '',
-    city: '', pestType: initialPest, preferredDate: todayIST(1), message: '', website: '',
+    city: initialArea, pestType: initialPest, preferredDate: todayIST(1), message: '', website: '',
   })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -70,7 +71,7 @@ function InspectionModal({ initialPest, onClose }: { initialPest: string; onClos
             <label className="with-icon"><span><MapPin size={16} /> Area</span>
               <select value={f.city} onChange={set('city')} required>
                 <option value="">Select area</option>
-                {config?.cities.map((c) => <option key={c}>{c}</option>)}
+                {serviceAreas(config).map((c) => <option key={c}>{c}</option>)}
                 <option>Other</option>
               </select></label>
             <label className="with-icon"><span><CalendarDays size={16} /> Preferred date</span>

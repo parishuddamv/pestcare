@@ -131,3 +131,26 @@ export function brandName(config: AppConfig | null) {
 }
 
 export { Award }
+
+/** Built-in Bengaluru localities, grouped by zone. Used when the server's area list is not available. */
+export const AREA_ZONES: { zone: string; areas: string[] }[] = [
+  { zone: 'East', areas: ['Whitefield', 'Marathahalli', 'Bellandur', 'Sarjapur Road', 'Indiranagar', 'KR Puram'] },
+  { zone: 'South', areas: ['Koramangala', 'HSR Layout', 'BTM Layout', 'Jayanagar', 'JP Nagar', 'Electronic City', 'Banashankari'] },
+  { zone: 'North', areas: ['Hebbal', 'Yelahanka', 'RT Nagar', 'Hennur', 'Thanisandra'] },
+  { zone: 'West & Central', areas: ['Malleshwaram', 'Rajajinagar', 'Basavanagudi', 'Vijayanagar', 'MG Road'] },
+]
+
+/** Areas served: the configured list (SITE_CITIES) when loaded, else the built-in list. */
+export function serviceAreas(config: AppConfig | null): string[] {
+  return config?.cities?.length ? config.cities : AREA_ZONES.flatMap((z) => z.areas)
+}
+
+/** The served areas grouped by zone; configured areas not in a known zone go under "More areas". */
+export function areaGroups(config: AppConfig | null): { zone: string; areas: string[] }[] {
+  const areas = serviceAreas(config)
+  const known = new Map(AREA_ZONES.flatMap((z) => z.areas.map((a) => [a.toLowerCase(), z.zone] as const)))
+  const groups = AREA_ZONES.map((z) => ({ zone: z.zone, areas: areas.filter((a) => known.get(a.toLowerCase()) === z.zone) }))
+  const other = areas.filter((a) => !known.has(a.toLowerCase()))
+  if (other.length) groups.push({ zone: 'More areas', areas: other })
+  return groups.filter((g) => g.areas.length)
+}

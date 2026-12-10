@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ArrowRight, Bug, CalendarDays, CheckCircle2, History, House, MapPin, MessageCircle, Phone, ShieldCheck } from 'lucide-react'
 import { api } from '../../api'
 import { useAuth } from '../../auth'
-import { IconCircle, waLink } from '../../components/site/bits'
+import { IconCircle, waLink, serviceAreas } from '../../components/site/bits'
 import { PEST_OPTIONS } from '../../components/site/Inspection'
 import { ErrorText } from '../../components/ui'
 import { errorMessage, pretty } from '../../utils'
@@ -66,7 +66,7 @@ export function SiteQuickBook() {
               <span>Area <em>*</em></span>
               <select value={f.area} onChange={set('area')} required>
                 <option value="">Select your area in {config?.region}</option>
-                {config?.cities.map((c) => <option key={c}>{c}</option>)}
+                {serviceAreas(config).map((c) => <option key={c}>{c}</option>)}
                 <option>Other</option>
               </select>
             </label>

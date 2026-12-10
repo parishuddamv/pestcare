@@ -3,7 +3,7 @@ import { Bug, CheckCircle2, Clock, Mail, MapPin, MessageCircle, MessageSquare, P
 import { api } from '../../api'
 import { useAuth } from '../../auth'
 import { PEST_OPTIONS } from '../../components/site/Inspection'
-import { telLink, waLink } from '../../components/site/bits'
+import { telLink, waLink, serviceAreas } from '../../components/site/bits'
 import { ErrorText } from '../../components/ui'
 import { errorMessage } from '../../utils'
 
@@ -62,11 +62,11 @@ export function SiteContact() {
               <label className="form-row"><span><MapPin size={20} /> Area</span>
                 <select value={f.city} onChange={set('city')} required>
                   <option value="">Select your area</option>
-                  {config?.cities.map((c) => <option key={c}>{c}</option>)}
+                  {serviceAreas(config).map((c) => <option key={c}>{c}</option>)}
                   <option>Other</option>
                 </select></label>
               <div className="city-chips">
-                {config?.cities.map((c) => (
+                {serviceAreas(config).map((c) => (
                   <button type="button" key={c} className={`city-chip ${f.city === c ? 'city-chip-on' : ''}`} onClick={() => setF({ ...f, city: c })}>{c}</button>
                 ))}
               </div>
@@ -124,7 +124,7 @@ export function SiteContact() {
               src={`https://maps.google.com/maps?q=${encodeURIComponent(region + ', Karnataka')}&z=11&output=embed`}
             />
             <div className="city-chips">
-              {config?.cities.map((c) => <span key={c} className="city-chip"><MapPin size={13} /> {c}</span>)}
+              {serviceAreas(config).map((c) => <span key={c} className="city-chip"><MapPin size={13} /> {c}</span>)}
             </div>
           </div>
         </div>

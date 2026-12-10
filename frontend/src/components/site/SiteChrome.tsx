@@ -3,14 +3,14 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { siteHref } from '../../mode'
 import { SmartLink } from '../SmartLink'
 import {
-  ArrowRight, Bed, Bug, Building2, ChevronDown, ChevronRight, House, Landmark, Mail, MapPin, Menu, MessageCircle, Phone,
+  ArrowRight, Bed, Briefcase, Bug, Building, Building2, CalendarCheck, Car, ChevronDown, Droplets, SprayCan, Utensils, ChevronRight, House, Landmark, Mail, MapPin, Menu, MessageCircle, Phone,
   Rat, ShieldCheck, Sparkles, User, X,
 } from 'lucide-react'
 import { api } from '../../api'
 import { useAuth } from '../../auth'
 import type { ServiceItem } from '../../types'
 import { useLoad } from '../ui'
-import { brandName, telLink, waLink } from './bits'
+import { areaGroups, brandName, serviceAreas, telLink, waLink } from './bits'
 import { useInspection } from './Inspection'
 
 export function Logo({ light, href = '/' }: { light?: boolean; href?: string }) {
@@ -48,12 +48,24 @@ export function SiteHeader() {
     setDrop(null)
   }, [location.pathname, location.hash])
 
+  const canHover = () => window.matchMedia('(hover: hover) and (min-width: 1201px)').matches
   const toggle = (d: 'services' | 'areas') => (e: React.MouseEvent) => {
     e.stopPropagation()
-    setDrop(drop === d ? null : d)
+    // With a mouse, hovering already opened it, so a click keeps it open; on touch/mobile a tap toggles.
+    setDrop(canHover() ? d : drop === d ? null : d)
   }
-  const residential = services?.filter((s) => s.category !== 'COMMERCIAL') ?? []
-  const commercial = services?.filter((s) => s.category === 'COMMERCIAL') ?? []
+  // Desktop: open on hover too (touch screens and the mobile menu use tap).
+  const hover = (d: 'services' | 'areas') => ({
+    onMouseEnter: () => { if (canHover()) setDrop(d) },
+    onMouseLeave: () => { if (canHover()) setDrop(null) },
+  })
+  // Built-in menu; once the catalogue loads, hide any service that isn't offered and show starting prices.
+  const bySlug = new Map((services ?? []).map((s) => [s.slug, s]))
+  const visible = (items: MenuItem[]) => (services?.length ? items.filter((m) => bySlug.has(m.slug)) : items)
+  const fromPrice = (slug: string) => {
+    const s = bySlug.get(slug)
+    return s && s.basePrice > 0 ? ` · from ₹${Math.round(s.basePrice).toLocaleString('en-IN')}` : ''
+  }
 
   return (
     <header className="site-header">
@@ -61,32 +73,64 @@ export function SiteHeader() {
         <Logo />
         <nav className={`site-nav ${menuOpen ? 'site-nav-open' : ''}`} aria-label="Main">
           <NavLink to="/" end>Home</NavLink>
-          <div className="nav-drop">
+          <div className="nav-drop nav-drop-wide" {...hover('services')}>
             <button type="button" className={location.pathname.startsWith('/services') ? 'active' : ''}
               aria-expanded={drop === 'services'} onClick={toggle('services')}>Services <ChevronDown size={16} /></button>
             {drop === 'services' && (
-              <div className="nav-drop-panel">
-                <div>
-                  <span className="drop-title">For homes</span>
-                  {residential.map((s) => <Link key={s.id} to={`/services/${s.slug}`}>{s.name}</Link>)}
+              <div className="nav-drop-panel mega-panel">
+                <div className="mega-col">
+                  <span className="drop-title">Got a pest problem?</span>
+                  {visible(BY_PEST).map((m) => (
+                    <Link key={m.slug} to={`/services/${m.slug}`} className="mega-item">
+                      <span className="mega-icon">{m.icon}</span>
+                      <span><b>{m.title}</b><small>{m.text}{fromPrice(m.slug)}</small></span>
+                    </Link>
+                  ))}
                 </div>
-                <div>
-                  <span className="drop-title">For businesses</span>
-                  {commercial.map((s) => <Link key={s.id} to={`/services/${s.slug}`}>{s.name}</Link>)}
-                  <Link to="/amc-plans" className="drop-cta">AMC plans <ArrowRight size={14} /></Link>
+                <div className="mega-col">
+                  <span className="drop-title">Pest control for your place</span>
+                  {visible(BY_PLACE).map((m) => (
+                    <Link key={m.slug} to={`/services/${m.slug}`} className="mega-item">
+                      <span className="mega-icon">{m.icon}</span>
+                      <span><b>{m.title}</b><small>{m.text}</small></span>
+                    </Link>
+                  ))}
+                  <Link to="/amc-plans" className="mega-item">
+                    <span className="mega-icon mega-icon-orange"><CalendarCheck size={18} /></span>
+                    <span><b>Annual contracts (AMC)</b><small>Scheduled visits for businesses &amp; societies</small></span>
+                  </Link>
                 </div>
-                <Link to="/services" className="drop-all">View all services <ArrowRight size={14} /></Link>
+                <div className="mega-help">
+                  <b>Not sure which treatment you need?</b>
+                  <p>An expert inspects your place, finds the pest and recommends the right treatment. Free, no obligation.</p>
+                  <button type="button" className="btn btn-primary btn-sm" onClick={() => { setDrop(null); open() }}>Book free inspection</button>
+                  <a href={telLink(config)} className="mega-contact"><Phone size={15} /> {config?.companyPhone ?? 'Call us'}</a>
+                  <a href={waLink(config)} target="_blank" rel="noreferrer" className="mega-contact"><MessageCircle size={15} /> WhatsApp us</a>
+                </div>
+                <Link to="/services" className="drop-all">View all services &amp; prices <ArrowRight size={14} /></Link>
               </div>
             )}
           </div>
           <NavLink to="/about">About Us</NavLink>
-          <div className="nav-drop">
+          <div className="nav-drop nav-drop-wide" {...hover('areas')}>
             <button type="button" className={location.hash === '#areas' ? 'active' : ''}
               aria-expanded={drop === 'areas'} onClick={toggle('areas')}>Areas We Serve <ChevronDown size={16} /></button>
             {drop === 'areas' && (
               <div className="nav-drop-panel areas-panel">
-                <span className="drop-title" style={{ gridColumn: '1 / -1' }}>{config?.region}</span>
-                {config?.cities.map((c) => <Link key={c} to="/contact#areas"><MapPin size={13} /> {c}</Link>)}
+                <p className="areas-lead"><MapPin size={16} className="text-orange" /> We serve all of {config?.region ?? 'Bengaluru'}. Pick your area to book a free inspection.</p>
+                {areaGroups(config).map((g) => (
+                  <div key={g.zone} className="areas-zone">
+                    <span className="drop-title">{g.zone}</span>
+                    {g.areas.map((a) => (
+                      <button key={a} type="button" className="area-link" onClick={() => { setDrop(null); open(undefined, a) }}>{a}</button>
+                    ))}
+                  </div>
+                ))}
+                <div className="areas-foot">
+                  <span>Don&apos;t see your area? We probably cover it.</span>
+                  <a href={waLink(config, 'Hi, do you provide pest control in my area?')} target="_blank" rel="noreferrer"><MessageCircle size={14} /> Ask on WhatsApp</a>
+                  <Link to="/contact#areas">See the map <ArrowRight size={14} /></Link>
+                </div>
               </div>
             )}
           </div>
@@ -112,6 +156,23 @@ export function SiteHeader() {
     </header>
   )
 }
+
+interface MenuItem { slug: string; title: string; text: string; icon: React.ReactNode }
+const BY_PEST: MenuItem[] = [
+  { slug: 'cockroach-control', title: 'Cockroaches', text: 'Odourless gel, kitchen-safe', icon: <Bug size={18} /> },
+  { slug: 'termite-treatment', title: 'Termites', text: 'Drill-fill-seal, long warranty', icon: <House size={18} /> },
+  { slug: 'bed-bug-treatment', title: 'Bed bugs', text: 'Two-visit treatment', icon: <Bed size={18} /> },
+  { slug: 'mosquito-control', title: 'Mosquitoes', text: 'Indoor spray & outdoor fogging', icon: <Droplets size={18} /> },
+  { slug: 'rodent-control', title: 'Rats & mice', text: 'Bait stations & proofing', icon: <Rat size={18} /> },
+  { slug: 'general-pest-control', title: 'General pests', text: 'Ants, spiders, silverfish & more', icon: <SprayCan size={18} /> },
+]
+const BY_PLACE: MenuItem[] = [
+  { slug: 'apartment-society-pest-control', title: 'Apartments & societies', text: 'Flats, villas and common areas', icon: <Building size={18} /> },
+  { slug: 'commercial-pest-management', title: 'Offices & shops', text: 'After-hours, no disruption', icon: <Briefcase size={18} /> },
+  { slug: 'restaurant-pest-management', title: 'Restaurants & kitchens', text: 'FSSAI audit-ready records', icon: <Utensils size={18} /> },
+  { slug: 'disinfection-sanitisation', title: 'Disinfection', text: 'Homes, offices, hospitals', icon: <Sparkles size={18} /> },
+  { slug: 'vehicle-pest-control', title: 'Cars & vehicles', text: 'Cockroach & rodent treatment', icon: <Car size={18} /> },
+]
 
 const FOOTER_ICONS: Record<string, React.ReactNode> = {
   GENERAL: <House size={17} />, COCKROACH: <Bug size={17} />, TERMITE: <Bug size={17} />, BEDBUG: <Bed size={17} />,
@@ -167,7 +228,7 @@ export function SiteFooter() {
             <Landmark size={34} strokeWidth={1.3} />
             <span><b>{config?.region}</b><small>Pest Control Services</small></span>
           </Link>
-          <p className="footer-areas">{config?.cities.join(' • ')}</p>
+          <p className="footer-areas">{serviceAreas(config).join(' • ')}</p>
         </div>
       </div>
       <div className="footer-bottom">

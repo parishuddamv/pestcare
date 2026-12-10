@@ -5,7 +5,7 @@ import {
 } from 'lucide-react'
 import { api } from '../../api'
 import { useAuth } from '../../auth'
-import { IconCircle, PestIcon, Photo, SERVICE_FALLBACK, serviceImage, sitePhoto, Stars, TwoTone } from '../../components/site/bits'
+import { IconCircle, PestIcon, Photo, SERVICE_FALLBACK, serviceImage, sitePhoto, Stars, TwoTone, serviceAreas } from '../../components/site/bits'
 import { useInspection } from '../../components/site/Inspection'
 import { RatingSummary, ReviewCards, useReviews } from '../../components/site/Reviews'
 import { BlogCards } from './Blog'
@@ -98,7 +98,7 @@ export function SiteHome() {
             <h3>Made for Local Homes.<br />Trusted by Local Families.</h3>
             <p className="muted">From apartments in Whitefield to villas in Jayanagar, we keep {city} homes safe from pests.</p>
             <div className="area-list">
-              {config?.cities.slice(0, 6).map((c) => <span key={c}><MapPin size={18} /> {c}</span>)}
+              {serviceAreas(config).slice(0, 6).map((c) => <span key={c}><MapPin size={18} /> {c}</span>)}
             </div>
           </div>
         </div>
@@ -171,7 +171,7 @@ export function SiteHome() {
       <div className="areas-band" id="areas-band">
         <div className="areas-band-inner">
           <span><ShieldCheck size={34} /> Proudly serving homes, offices and businesses across {city}.</span>
-          {config?.cities.slice(0, 7).map((c) => <span key={c} className="area">{c}</span>)}
+          {serviceAreas(config).slice(0, 7).map((c) => <span key={c} className="area">{c}</span>)}
           <Link to="/contact#areas" className="area">&amp; more areas</Link>
         </div>
       </div>
