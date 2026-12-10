@@ -581,3 +581,53 @@ label.with-icon > span svg { color: var(--orange); }
 .areas-foot { grid-column: 1 / -1; }
   .mega-help { margin-top: .5rem; }
 }
+
+/* =====================================================================
+   Light-green theme (public website + customer portal).
+   Soft sage page background, white cards that lift off it, green-tinted
+   borders and shadows. Navy/orange brand colours are unchanged.
+   ===================================================================== */
+.site {
+  --leaf-50: #f5faf3;   /* page background */
+  --leaf-100: #ecf5e9;  /* tinted panels */
+  --leaf-200: #dcebd7;  /* tinted borders */
+  --line: rgba(46, 125, 50, .14);
+  --tint: var(--leaf-100);
+  --card-shadow: 0 1px 2px rgba(24, 49, 83, .04), 0 8px 24px rgba(46, 90, 50, .07);
+  background:
+    radial-gradient(1100px 520px at 105% -8%, rgba(46, 125, 50, .08), transparent 62%),
+    radial-gradient(900px 480px at -12% 38%, rgba(46, 125, 50, .05), transparent 60%),
+    var(--leaf-50);
+  background-attachment: fixed;
+}
+/* Forms keep neutral borders for legibility */
+.site input, .site select, .site textarea { border-color: rgba(93, 109, 126, .3); background: #fff; }
+
+/* Header: frosted white over the green */
+.site-header { background: rgba(255, 255, 255, .9); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px); border-bottom-color: var(--leaf-200); box-shadow: 0 1px 10px rgba(46, 90, 50, .06); }
+
+/* Hero areas: gentle green wash with a faint dot texture */
+.hero-tint, .site .page-hero {
+  background:
+    radial-gradient(rgba(46, 125, 50, .09) 1px, transparent 1.2px) 0 0 / 22px 22px,
+    linear-gradient(180deg, #e9f4e6 0%, rgba(245, 250, 243, 0) 100%);
+}
+
+/* Cards stay white and lift slightly off the green */
+.why-card, .space-card, .blog-card, .photo-card, .contact-cards, .map-card, .plan, .site .card { box-shadow: var(--card-shadow); border-color: var(--line); }
+.photo-card:hover, .blog-card:hover, .space-card:hover { box-shadow: 0 2px 4px rgba(24, 49, 83, .05), 0 16px 36px rgba(46, 90, 50, .12); }
+
+/* Tinted panels */
+.local-card { background: linear-gradient(160deg, #e6f2e2 0%, #f1f8ef 100%); border-color: var(--leaf-200); }
+.benefit-band { background: #fff; border-color: var(--leaf-200); box-shadow: var(--card-shadow); }
+.plans { background: var(--leaf-100); }
+.photo-ph { background: linear-gradient(135deg, #e3efdf 0%, #f3f8f1 100%); color: rgba(46, 125, 50, .4); }
+.hero-photo img, .space-card img, .photo-card-img, .blog-card img { background: var(--leaf-100); }
+.hero-photo { box-shadow: 0 18px 44px rgba(46, 90, 50, .16); }
+.nav-drop-panel { border-color: var(--leaf-200); box-shadow: 0 16px 40px rgba(46, 90, 50, .14); }
+.nav-drop-panel a.mega-item:hover { background: var(--leaf-100); }
+.btn-outline:hover { background: var(--leaf-100); }
+
+/* Customer portal */
+.app-portal .site-main { background: transparent; }
+.app-header { background: rgba(255, 255, 255, .9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom-color: var(--leaf-200); }
