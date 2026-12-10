@@ -24,11 +24,16 @@ const signTitle = (x: string) =>
     .split(' ').slice(0, 4).join(' ')
 
 /** Picture icon for a sign, matched on its wording; otherwise the service's pest icon. */
-function signImage(x: string) {
+function signImage(x: string, pestType?: string) {
   const t = x.toLowerCase()
-  if (/cockroach|roach/.test(t)) return '/images/site/icons/sign-cockroach.webp'
-  if (/wire|cable|chew|gnaw|bite marks on/.test(t)) return '/images/site/icons/sign-wires.webp'
-  if (/dropping|specks|faec|feces|pellet|frass/.test(t)) return '/images/site/icons/sign-droppings.webp'
+  const icon = (n: string) => `/images/site/icons/sign-${n}.webp`
+  if (/cockroach|roach/.test(t)) return icon('cockroach')
+  if (/dropping|specks|faec|feces|pellet|frass/.test(t)) return icon(pestType === 'RODENT' ? 'rodent-droppings' : 'droppings')
+  if (/gnaw/.test(t)) return icon('gnaw')
+  if (/wire|cable|chew/.test(t)) return icon('wires')
+  if (/sound|noise|scratch|squeak|hear/.test(t)) return icon('sounds')
+  if (/grease|greasy|rub mark|smear|stain/.test(t)) return icon('grease')
+  if (/nest|shredded/.test(t)) return icon('nest')
   return undefined
 }
 
@@ -127,8 +132,8 @@ export function SiteServiceDetail() {
             <div className="signs-cards">
               {signs.map((x) => (
                 <div key={x} className="sign-card">
-                  {signImage(x)
-                    ? <img src={signImage(x)} alt="" className="sign-img" width={56} height={56} loading="lazy" decoding="async" />
+                  {signImage(x, s.pestType)
+                    ? <img src={signImage(x, s.pestType)} alt="" className="sign-img" width={56} height={56} loading="lazy" decoding="async" />
                     : <span className="sign-icon"><PestIcon pestType={s.pestType} size={26} /></span>}
                   <b>{signTitle(x)}</b>
                   {x}

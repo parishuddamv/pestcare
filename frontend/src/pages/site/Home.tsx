@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import {
   ArrowRight, Award, Briefcase, Building, Building2, CalendarDays, CheckCircle2, Headphones, House, Leaf, MapPin,
-  Search, ShieldCheck, SprayCan, Wrench,
+  ShieldCheck, SprayCan, Wrench,
 } from 'lucide-react'
 import { api } from '../../api'
 import { useAuth } from '../../auth'
@@ -180,20 +180,17 @@ export function SiteHome() {
 }
 
 export function ProcessSteps({ steps: custom }: { steps?: { title: string; text: string }[] }) {
-  const icons = [<Search size={28} key="s" />, <SprayCan size={28} key="t" />, <ShieldCheck size={28} key="e" />,
-    <CalendarDays size={28} key="m" />, <House size={28} key="f" />]
   const steps = custom && custom.length > 0 ? custom : [
     { title: 'Inspection', text: 'Our experts inspect your home and high-risk areas to find the infestation level and hiding spots.' },
     { title: 'Treatment', text: 'Targeted, family-safe treatment applied to cracks, crevices and pest hotspots.' },
     { title: 'Follow-up', text: 'A follow-up visit where needed to ensure complete elimination and long-lasting protection.' },
   ]
+  const images = stepImages(steps.map((x) => x.title))
   return (
     <div className="process">
       {steps.map((s, i) => (
         <div key={s.title + i} className="process-step">
-          {stepImage(s.title, i, steps.length)
-            ? <img src={stepImage(s.title, i, steps.length)} alt="" className="step-img" width={76} height={76} loading="lazy" decoding="async" />
-            : <IconCircle size="lg">{icons[i % icons.length]}</IconCircle>}
+          <img src={images[i]} alt="" className="step-img" width={76} height={76} loading="lazy" decoding="async" />
           <span className="step-no">{i + 1}</span>
           <h3>{s.title}</h3>
           <p>{s.text}</p>
@@ -204,14 +201,18 @@ export function ProcessSteps({ steps: custom }: { steps?: { title: string; text:
   )
 }
 
-/** Picture icon for a process step: matched on its title, else by position for the standard 3-step process. */
-function stepImage(title: string, i: number, count: number) {
-  const t = title.toLowerCase()
-  if (/inspect|survey|assess|audit|identif/.test(t)) return '/images/site/icons/step-inspection.webp'
-  if (/treat|spray|appl|gel|bait|fog|drill|inject|disinfect|sanitis/.test(t)) return '/images/site/icons/step-treatment.webp'
-  if (/follow|warrant|protect|monitor|prevent|report|seal/.test(t)) return '/images/site/icons/step-follow-up.webp'
-  if (count === 3) return ['/images/site/icons/step-inspection.webp', '/images/site/icons/step-treatment.webp', '/images/site/icons/step-follow-up.webp'][i]
-  return undefined
+/** Picture icon per process step: matched on the title; unmatched steps get an icon not yet used on the page. */
+const STEP_ICONS: [RegExp, string][] = [
+  [/inspect|survey|assess|audit|identif/, 'step-inspection.webp'],
+  [/treat|spray|appl|gel|bait|fog|drill|inject|disinfect|sanitis/, 'step-treatment.webp'],
+  [/plan|quote|recommend|custom|schedul/, 'step-plan.svg'],
+  [/monitor|track|check|visit|review/, 'step-monitoring.webp'],
+  [/follow|warrant|protect|prevent|proof|report|seal/, 'step-follow-up.webp'],
+]
+function stepImages(titles: string[]) {
+  const picked = titles.map((t) => STEP_ICONS.find(([rx]) => rx.test(t.toLowerCase()))?.[1])
+  const unused = STEP_ICONS.map(([, f]) => f).filter((f) => !picked.includes(f))
+  return picked.map((f) => `/images/site/icons/${f ?? unused.shift() ?? 'step-follow-up.webp'}`)
 }
 
 /** Parses "Title|Text" lines stored on a service. */
