@@ -16,7 +16,8 @@ export const BLOG_CATEGORIES: { value: BlogCategory; label: string; icon: ReactN
   { value: 'GENERAL', label: 'General Prevention', icon: <Leaf size={16} />, tone: 'green' },
   { value: 'MONSOON', label: 'Monsoon Care', icon: <CloudRain size={16} /> },
 ]
-const blogImage = (c: BlogCategory) => `/images/site/blog/${c.toLowerCase()}.svg`
+const blogImage = (c: BlogCategory) => `/images/site/photos/blog/${c.toLowerCase()}.webp`
+const blogFallback = (c: BlogCategory) => `/images/site/blog/${c.toLowerCase()}.svg`
 const catInfo = (c: BlogCategory) => BLOG_CATEGORIES.find((x) => x.value === c) ?? BLOG_CATEGORIES[4]
 
 export function SiteBlog() {
@@ -76,7 +77,7 @@ export function BlogCards({ posts }: { posts: BlogSummary[] }) {
         const c = catInfo(p.category)
         return (
           <Link key={p.id} to={`/tips/${p.slug}`} className="blog-card">
-            <Photo src={p.coverImageUrl || blogImage(p.category)} fallback={blogImage('GENERAL')} alt={p.title} icon={c.icon} />
+            <Photo src={p.coverImageUrl || blogImage(p.category)} fallback={blogFallback(p.category)} alt={p.title} icon={c.icon} />
             <div className="blog-card-body">
               <span className={`cat-tag ${c.tone ?? ''}`}>{c.label}</span>
               <h3>{p.title}</h3>
@@ -110,7 +111,7 @@ export function SiteArticle() {
           {p.publishedAt && <span><CalendarDays size={14} /> {formatDate(p.publishedAt)}</span>}
           <span><Clock size={14} /> {p.readMinutes} min read</span>
         </div>
-        <div className="article-cover"><Photo src={p.coverImageUrl || blogImage(p.category)} fallback={blogImage('GENERAL')} alt={p.title} priority /></div>
+        <div className="article-cover"><Photo src={p.coverImageUrl || blogImage(p.category)} fallback={blogFallback(p.category)} alt={p.title} priority /></div>
         <div className="prose">{renderMarkdown(p.content)}</div>
         <div className="cta-banner" style={{ marginTop: '2rem' }}>
           <div><h3>Still seeing pests?</h3><p>Book a free inspection and our expert will recommend the right treatment.</p></div>

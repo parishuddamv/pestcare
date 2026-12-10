@@ -5,7 +5,7 @@ import {
 } from 'lucide-react'
 import { api } from '../../api'
 import { useAuth } from '../../auth'
-import { IconCircle, PestIcon, Photo, SERVICE_FALLBACK, serviceImage, Stars, TwoTone } from '../../components/site/bits'
+import { IconCircle, PestIcon, Photo, SERVICE_FALLBACK, serviceImage, sitePhoto, Stars, TwoTone } from '../../components/site/bits'
 import { useInspection } from '../../components/site/Inspection'
 import { RatingSummary, ReviewCards, useReviews } from '../../components/site/Reviews'
 import { BlogCards } from './Blog'
@@ -54,7 +54,8 @@ export function SiteHome() {
             </div>
           </div>
           <div className="hero-photo">
-            <Photo src="/images/site/hero-home.svg" alt={`Pest control technician treating a home in ${city}`} width={1200} height={900} priority
+            <Photo src={sitePhoto('hero-home')} fallback="/images/site/hero-home.svg" alt={`Happy family outside their pest-free home in ${city}`}
+              width={1280} height={720} priority sizes="(max-width: 900px) 100vw, 50vw"
               icon={<SprayCan size={60} strokeWidth={1.2} />} />
             <div className="hero-badge">
               <ShieldCheck size={36} className="text-orange" />

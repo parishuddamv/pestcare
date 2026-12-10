@@ -69,7 +69,7 @@ export function SiteServiceDetail() {
             </div>
           </div>
           <div className="hero-photo">
-            <Photo src={serviceImage(s.slug, s.imageUrl)} fallback={SERVICE_FALLBACK} alt={`${s.name} in progress`} priority icon={<PestIcon pestType={s.pestType} size={64} />} />
+            <Photo src={serviceImage(s.slug, s.imageUrl)} fallback={SERVICE_FALLBACK} alt={`${s.name} in progress`} width={1280} height={720} priority sizes="(max-width: 900px) 100vw, 50vw" icon={<PestIcon pestType={s.pestType} size={64} />} />
             {allReviews && allReviews.reviewCount > 0 && (
               <div className="hero-badge">
                 <ShieldCheck size={34} />

@@ -29,7 +29,7 @@ function seo(appMode: string, siteUrl: string): Plugin {
       }
       const abs = (p: string) => (siteUrl ? siteUrl + p : p)
       return html
-        .replace('%OG_IMAGE%', abs('/images/og-image.png'))
+        .replace('%OG_IMAGE%', abs('/images/og-image.jpg'))
         .replace('%OG_URL%', abs('/'))
         .replace('<!-- canonical -->', siteUrl ? `<link rel="canonical" href="${siteUrl}/" />` : '')
     },

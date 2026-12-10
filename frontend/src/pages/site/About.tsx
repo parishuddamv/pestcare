@@ -1,6 +1,6 @@
 import { Award, BadgeCheck, Clock, FlaskConical, IndianRupee, Leaf, Users } from 'lucide-react'
 import { useAuth } from '../../auth'
-import { IconCircle, Photo, TwoTone } from '../../components/site/bits'
+import { IconCircle, Photo, sitePhoto, TwoTone } from '../../components/site/bits'
 import { useInspection } from '../../components/site/Inspection'
 import { ReviewCards, useReviews } from '../../components/site/Reviews'
 
@@ -27,7 +27,8 @@ export function SiteAbout() {
           </div>
         </div>
         <div className="hero-photo hero-photo-round">
-          <Photo src="/images/site/team.svg" alt="Our trained pest control team" width={1000} height={760} priority icon={<Users size={60} strokeWidth={1.2} />} />
+          <Photo src={sitePhoto('team')} fallback="/images/site/team.svg" alt="Our trained pest control team in uniform with spraying equipment"
+            width={1280} height={720} priority sizes="(max-width: 900px) 100vw, 50vw" icon={<Users size={60} strokeWidth={1.2} />} />
         </div>
       </section>
 
